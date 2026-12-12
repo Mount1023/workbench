@@ -27,27 +27,90 @@
    想换配色只改这一块，整站会跟着变
    ========================================================== */
 :root{
-  --bg:        #FFF3F7;   /* 页面底色：樱花粉白 */
-  --surface:   #FFFBFD;   /* 卡片底色：比页面再亮一点 */
-  --surface-2: #FDE8EF;   /* 卡片内的浅区块 */
-  --surface-3: #FADCE6;   /* 更深的浅区块：输入框、进度槽 */
-  --line:      #F6CFDC;   /* 默认描边 */
-  --line-2:    #EDB2C5;   /* 强调描边 */
+  /* 默认：缤纷彩（candy）。主题由 body[data-theme] 覆盖，各板块在 candy 下再分色 */
+  --bg:        #F5F7FF;
+  --surface:   #FFFFFF;
+  --surface-2: #EEF1FF;
+  --surface-3: #E4E9FB;
+  --line:      #DCE2F4;
+  --line-2:    #B7C3EC;
 
-  --text:      #5C4450;   /* 正文：深梅棕，比纯黑柔和 */
-  --text-2:    #9C7E8A;   /* 次要文字 */
-  --text-3:    #C4A6B2;   /* 提示、占位符 */
+  --text:      #3B4360;
+  --text-2:    #7781A2;
+  --text-3:    #AFB7D0;
 
-  --accent:    #EE6E9F;   /* Kitty 粉（主按钮） */
-  --accent-2:  #E5495E;   /* 蝴蝶结红（次按钮） */
-  --accent-3:  #F7A8C3;   /* 打卡粉 */
-  --accent-4:  #E0AE6E;   /* 奶油橙 */
-  --accent-5:  #C9A0D6;   /* 香芋紫 */
-  --danger:    #D9536B;   /* 告警 */
+  --accent:    #6C7BF0;
+  --accent-2:  #4F5BD5;
+  --accent-3:  #F0888C;
+  --accent-4:  #E8A33D;
+  --accent-5:  #9B72CF;
+  --danger:    #E05260;
+  --focus-ring: rgba(108,123,240,.18);
+  --hero-bg:   linear-gradient(120deg,#EEF1FF,#FDF0F6);
 
   --r-s: 8px; --r-m: 12px; --r-l: 16px;
-  --shadow: 0 1px 2px rgba(92,68,80,.05);
+  --shadow: 0 1px 3px rgba(59,67,96,.06);
 }
+/* ---- 主题：樱花（原粉色） ---- */
+body[data-theme="sakura"]{
+  --bg:#FFF3F7; --surface:#FFFBFD; --surface-2:#FDE8EF; --surface-3:#FADCE6;
+  --line:#F6CFDC; --line-2:#EDB2C5; --text:#5C4450; --text-2:#9C7E8A; --text-3:#C4A6B2;
+  --accent:#EE6E9F; --accent-2:#E5495E; --accent-3:#F7A8C3; --accent-4:#E0AE6E; --accent-5:#C9A0D6;
+  --danger:#D9536B; --focus-ring:rgba(238,110,159,.18); --hero-bg:linear-gradient(120deg,#FFF9F3,#FFF3F7);
+}
+/* ---- 主题：海洋蓝 ---- */
+body[data-theme="ocean"]{
+  --bg:#F0F7FC; --surface:#FFFFFF; --surface-2:#E6F1FA; --surface-3:#D6E8F6;
+  --line:#CCE0F0; --line-2:#9FC6E4; --text:#334B5E; --text-2:#6D8A9E; --text-3:#A6C0D2;
+  --accent:#2E86C1; --accent-2:#1B6396; --accent-3:#48B0C9; --accent-4:#E0A33D; --accent-5:#7D8FD6;
+  --danger:#D9534F; --focus-ring:rgba(46,134,193,.18); --hero-bg:linear-gradient(120deg,#EAF4FB,#F0FBF8);
+}
+/* ---- 主题：薄荷绿 ---- */
+body[data-theme="forest"]{
+  --bg:#F2F9F3; --surface:#FFFFFF; --surface-2:#E7F4EA; --surface-3:#D7EBDD;
+  --line:#CDE7D5; --line-2:#A2D0B2; --text:#344C3C; --text-2:#6F8C79; --text-3:#A9C6B3;
+  --accent:#3FA46A; --accent-2:#2C8452; --accent-3:#E0A94B; --accent-4:#5AA9C9; --accent-5:#8C7BC9;
+  --danger:#D9605B; --focus-ring:rgba(63,164,106,.18); --hero-bg:linear-gradient(120deg,#EAF7EE,#F6FBF0);
+}
+/* ---- 主题：香芋紫 ---- */
+body[data-theme="violet"]{
+  --bg:#F6F3FC; --surface:#FFFFFF; --surface-2:#EDE7F9; --surface-3:#E0D6F4;
+  --line:#DBCFF0; --line-2:#B9A5DF; --text:#403A5C; --text-2:#7B719B; --text-3:#B3A9CE;
+  --accent:#8E6CD0; --accent-2:#7050B4; --accent-3:#E88CB4; --accent-4:#E0A94B; --accent-5:#5BA6C9;
+  --danger:#D25B7C; --focus-ring:rgba(142,108,208,.18); --hero-bg:linear-gradient(120deg,#F0EAFB,#FBF0F8);
+}
+/* ---- 主题：暖阳橙 ---- */
+body[data-theme="sunset"]{
+  --bg:#FFF8F1; --surface:#FFFFFF; --surface-2:#FCEEDD; --surface-3:#F8E2CB;
+  --line:#F3DAC0; --line-2:#E8BD90; --text:#5A4433; --text-2:#9C8068; --text-3:#C7AC93;
+  --accent:#E78B3C; --accent-2:#C96E24; --accent-3:#5BA8C4; --accent-4:#8EB95E; --accent-5:#B07BC0;
+  --danger:#D9534F; --focus-ring:rgba(231,139,60,.18); --hero-bg:linear-gradient(120deg,#FFF1DE,#FFF8F0);
+}
+/* ---- 主题：夜读（深色） ---- */
+body[data-theme="night"]{
+  --bg:#1E2233; --surface:#272C40; --surface-2:#323850; --surface-3:#3C4360;
+  --line:#3D4460; --line-2:#545C7E; --text:#E6E9F5; --text-2:#A9B0CC; --text-3:#7C849F;
+  --accent:#8C9BFF; --accent-2:#6C7BF0; --accent-3:#F0888C; --accent-4:#E8B15C; --accent-5:#B494E0;
+  --danger:#EF6B78; --focus-ring:rgba(140,155,255,.25); --hero-bg:linear-gradient(120deg,#2A3048,#312A44);
+}
+/* 缤纷彩主题下：每个板块一个主色，整页因此是“彩色”的 */
+body[data-theme="candy"] #view-dash    { --accent:#6C7BF0; --accent-2:#4F5BD5; }
+body[data-theme="candy"] #view-todo    { --accent:#3FA46A; --accent-2:#2C8452; }
+body[data-theme="candy"] #view-expense { --accent:#E88B3C; --accent-2:#C96E24; }
+body[data-theme="candy"] #view-exam    { --accent:#2E86C1; --accent-2:#1B6396; }
+body[data-theme="candy"] #view-vocab   { --accent:#9B72CF; --accent-2:#7A50B0; }
+body[data-theme="candy"] #view-setting { --accent:#5AA9C9; --accent-2:#3985A6; }
+
+/* ==========================================================
+   主题选择器
+   ========================================================== */
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.theme-swatch{border:2px solid var(--line);border-radius:var(--r-m);padding:10px 6px 8px;cursor:pointer;text-align:center;background:var(--surface);transition:.15s}
+.theme-swatch:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.theme-swatch.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--focus-ring)}
+.theme-swatch .chip{height:26px;border-radius:7px;margin-bottom:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.theme-swatch .nm{font-size:12px;color:var(--text-2)}
+.theme-swatch.on .nm{color:var(--accent);font-weight:600}
 
 /* ==========================================================
    基础排版
@@ -136,7 +199,7 @@ input[type=text],input[type=number],input[type=date],input[type=file],select,tex
   padding:6px 10px;font:inherit;font-size:13px;color:var(--text);
   background:var(--surface);outline:none;transition:.15s;
 }
-input:focus,select:focus,textarea:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(238,110,159,.18)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px var(--focus-ring)}
 input::placeholder{color:var(--text-3)}
 select{cursor:pointer}
 textarea{resize:vertical;width:100%;min-height:52px}
@@ -278,7 +341,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <button class="nav-i on" data-act="nav" data-v="dash"><span data-mascot="chiikawa" data-size="22"></span>概览</button>
       <button class="nav-i" data-act="nav" data-v="todo"><span data-mascot="hachi" data-size="22"></span>待办清单</button>
       <button class="nav-i" data-act="nav" data-v="expense"><span data-mascot="kuri" data-size="22"></span>消费记账</button>
-      <button class="nav-i" data-act="nav" data-v="habit"><span data-mascot="usagi" data-size="22"></span>习惯打卡</button>
+      <button class="nav-i" data-act="nav" data-v="exam"><span data-mascot="usagi" data-size="22"></span>教师编考试</button>
       <button class="nav-i" data-act="nav" data-v="vocab"><span data-mascot="usagi" data-size="22"></span>单词 · 闪卡</button>
       <button class="nav-i" data-act="nav" data-v="setting"><span data-mascot="kuri" data-size="22"></span>备份与设置</button>
     </nav>
@@ -305,7 +368,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
     <!-- ==================== 概览 ==================== -->
     <section class="view on" id="view-dash">
-      <div class="card" id="dashHero" style="display:flex;align-items:center;gap:14px;background:linear-gradient(0deg,#FFF9F3,#FFF9F3)"></div>
+      <div class="card" id="dashHero" style="display:flex;align-items:center;gap:14px;background:var(--hero-bg)"></div>
 
       <div class="grid4 mt" id="dashMetrics"></div>
 
@@ -322,8 +385,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
       <div class="grid3 mt">
         <div class="card">
-          <div class="card-t">今日打卡</div>
-          <div id="dashHabit"></div>
+          <div class="card-t">考试进度</div>
+          <div id="dashExam"></div>
         </div>
         <div class="card">
           <div class="card-t">今日待复习</div>
@@ -427,22 +490,42 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       </div>
     </section>
 
-    <!-- ==================== 习惯打卡 ==================== -->
-    <section class="view" id="view-habit">
-      <div class="form">
-        <span class="small muted">新习惯</span>
-        <input type="text" id="habitName" class="grow" placeholder="比如：法语朗读 15 分钟 / 跑步 3 公里" maxlength="30">
-        <select id="habitColor">
-          <option value="#9CC08E">抹茶绿</option>
-          <option value="#8FB6C9">小八蓝</option>
-          <option value="#E6A2A8">樱花粉</option>
-          <option value="#E0AE6E">奶油橙</option>
-          <option value="#B9A5C9">芋泥紫</option>
-        </select>
-        <button class="btn btn-primary" data-act="addHabit">添加习惯</button>
+    <!-- ==================== 教师编考试追踪 ==================== -->
+    <section class="view" id="view-exam">
+      <div class="card" id="examHero"></div>
+
+      <div class="grid4 mt" id="examMetrics"></div>
+
+      <div class="grid2 mt">
+        <div class="card">
+          <div class="card-t">笔试成绩趋势<span class="tail">每次考试的笔试分与进面线</span></div>
+          <div id="examTrend"></div>
+        </div>
+        <div class="card">
+          <div class="card-t">考试进度分布<span class="tail">各阶段场次占比</span></div>
+          <div id="examDist"></div>
+        </div>
       </div>
 
-      <div class="grid2 mt" id="habitGrid"></div>
+      <div class="card mt">
+        <div class="card-t">添加考试记录<span class="tail">一场考试一条，后续可在列表里更新成绩</span></div>
+        <div class="form">
+          <input type="text" id="examName" class="grow" placeholder="考试名称，如：2026 江苏教师编·小学英语" maxlength="60">
+          <input type="date" id="examDate" style="width:150px">
+          <select id="examStage" style="width:120px">
+            <option value="备考中">备考中</option>
+            <option value="已笔试">已笔试</option>
+            <option value="已进面">已进面</option>
+            <option value="已结束">已结束</option>
+          </select>
+          <button class="btn btn-primary" data-act="addExam">添加</button>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <div class="card-t">考试记录<span class="tail">点「更新成绩」补充笔试 / 排名 / 面试等</span></div>
+        <div id="examList"></div>
+      </div>
     </section>
 
     <!-- ==================== 单词 · 闪卡 ==================== -->
@@ -556,6 +639,22 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         </div>
 
         <div class="card mt">
+          <div class="card-t">自建词库<span class="tail">每天的生词记到一起，自动进入复习</span></div>
+          <div class="form">
+            <input type="text" id="newBankName" class="grow" placeholder="新词库名称，如：教育综合·每日生词" maxlength="30">
+            <button class="btn btn-primary" data-act="addCustomBank">新建词库</button>
+          </div>
+          <div class="row mt" style="flex-wrap:wrap;gap:8px" id="customBanks"></div>
+          <div class="form mt">
+            <select id="dailyBank" style="width:200px"></select>
+            <input type="text" id="dailyWord" class="grow" placeholder="今天遇到的生词（回车或点记录）" maxlength="80">
+            <button class="btn btn-sm btn-primary" data-act="addDailyWord">记生词</button>
+          </div>
+          <div class="small muted mt" style="line-height:1.8">记下来的生词会按<b>日期</b>归到所选词库，并自动进入记忆曲线复习。中文释义会尝试自动补全，也可稍后在单词本里编辑。</div>
+          <div class="mt" id="dailyGroups"></div>
+        </div>
+
+        <div class="card mt">
           <div class="card-t">单词本<span class="tail">按记忆曲线自动排期</span></div>
           <div class="row" id="vocabFilters" style="gap:6px"></div>
           <div class="vocab-list mt" id="vocabList"></div>
@@ -592,6 +691,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
     <!-- ==================== 备份与设置 ==================== -->
     <section class="view" id="view-setting">
+      <div class="card">
+        <div class="card-t">界面主题<span class="tail">选一款喜欢的配色，随时可换</span></div>
+        <div id="themePicker" class="theme-grid"></div>
+      </div>
       <div class="card">
         <div class="card-t">数据备份<span class="tail">建议每周导出一次，丢到网盘里</span></div>
         <div class="row">
@@ -693,7 +796,9 @@ function blankVocab(){
     history:{},               // 日期 -> {done, ok, half, no}，用于趋势图
     banks:['tem8','gaokao','edu','mine'],
     goal:20,                  // 每日推荐新词数
-    filter:'all'
+    filter:'all',
+    customBanks:[],           // 自建词库 [{id,name,color}]
+    daily:[]                  // 每日生词 [{id,bank,word,ph,mean,ex,date}]
   };
 }
 
@@ -706,17 +811,19 @@ function ensureVocabFields(){
   if(!Array.isArray(S.vocab.imported)){ S.vocab.imported = []; changed = true; }
   if(!Array.isArray(S.vocab.sources)){ S.vocab.sources = []; changed = true; }
   if(Array.isArray(S.vocab.banks) && !S.vocab.banks.includes('mine')){ S.vocab.banks.push('mine'); changed = true; }
+  if(!Array.isArray(S.vocab.customBanks)){ S.vocab.customBanks = []; changed = true; }
+  if(!Array.isArray(S.vocab.daily)){ S.vocab.daily = []; changed = true; }
   if(changed) save(false);
 }
 
 function blank(){
   return {
     version:1,
-    todos:[], expenses:[], habits:[], cards:[],
+    todos:[], expenses:[], exams:[], cards:[],
     cats: JSON.parse(JSON.stringify(DEF_CATS)),
     vocab: blankVocab(),                                                   // 单词记忆：进度 / 词库 / 统计
     sync:{ code:'', at:'', backend:'gist', token:'', tokenBad:false, tokenCheckedAt:0, auto:true },  // 云端同步码与最近一次同步时间
-    ui:{ todoFilter:'today' }
+    ui:{ todoFilter:'today', theme:'candy' }
   };
 }
 
@@ -728,6 +835,10 @@ let S = (()=>{
     // 补齐字段：万一以后加了新模块（比如这次新加的 sync），老数据也能正常打开
     const b = blank(); let migrated = false;
     Object.keys(b).forEach(k=>{ if(!(k in d)){ d[k]=b[k]; migrated = true; } });
+    // 旧版习惯打卡数据不再需要：统一换成空考试列表
+    if(!Array.isArray(d.exams)){ d.exams = []; migrated = true; }
+    if(!d.ui || typeof d.ui !== 'object'){ d.ui = b.ui; migrated = true; }
+    if(!d.ui.theme){ d.ui.theme = 'candy'; migrated = true; }
     if(migrated) setTimeout(save, 0);   // 补齐的部分立刻写回，不等下一次操作
     return d;
   }catch(e){ console.warn('数据读取失败，已重置', e); return blank(); }
@@ -960,18 +1071,16 @@ function renderDash(){
     (top.length ? top.map(x=>progRow(x.name, x.value, catOf(x.name).b)).join('')
                 : `<div class="small muted">这个月还没有支出记录</div>`);
 
-  // 今日打卡
-  $('#dashHabit').innerHTML = S.habits.length
-    ? S.habits.map(h=>{
-        const on = h.log.includes(t);
-        return `<div class="row" style="gap:9px;margin-bottom:8px">
-          <span class="dot" style="background:${h.color};width:10px;height:10px"></span>
-          <span class="grow small">${esc(h.name)}</span>
-          <span class="small muted">连续 ${streak(h)} 天</span>
-          <div class="ck ${on?'on':''}" data-act="toggleHabit" data-id="${h.id}"></div>
-        </div>`;
-      }).join('')
-    : emptyBox('usagi','还没有习惯，去「习惯打卡」加一个');
+  // 考试进度
+  const up = S.exams.filter(e=>e.stage==='备考中'&&e.date).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const done = S.exams.filter(e=>e.stage==='已进面'||e.stage==='已结束').length;
+  $('#dashExam').innerHTML = S.exams.length
+    ? `<div class="row" style="gap:8px;margin-bottom:6px"><span class="dot" style="background:var(--accent);width:10px;height:10px"></span>
+         <span class="grow small">${up?esc(up.name):'暂无备考中的考试'}</span></div>
+       <div class="small muted">距下一场：${up?(daysBetween(t,up.date)>=0?daysBetween(t,up.date)+' 天':'已过'):'—'}</div>
+       <div class="small muted mt">已记录 ${S.exams.length} 场 · 进面 ${done} 场</div>
+       <a href="javascript:void(0)" data-act="nav" data-v="exam" class="small" style="color:var(--accent)">查看全部 →</a>`
+    : emptyBox('usagi','还没有考试，去「教师编考试」加一个');
 
   // 今日复习
   $('#dashCard').innerHTML =
@@ -1119,44 +1228,107 @@ function renderExpense(){
     </table>` : emptyBox('kuri','这个月还没有记账');
 }
 
-/* ---------- 习惯打卡 ---------- */
-/* 连续天数：今天没打卡就从昨天往前数，避免白天误判断签 */
-function streak(h){
-  const t = todayStr();
-  let d = h.log.includes(t) ? t : shiftDate(t,-1), n = 0;
-  while(h.log.includes(d)){ n++; d = shiftDate(d,-1); }
-  return n;
-}
-function renderHabit(){
-  const t = todayStr();
-  if(!S.habits.length){
-    $('#habitGrid').innerHTML = `<div class="card">${emptyBox('usagi','先加一个习惯吧，比如「法语朗读 15 分钟」')}</div>`;
-    return;
-  }
-  $('#habitGrid').innerHTML = S.habits.map(h=>{
-    // 近 30 天的完成格子
-    const days = [];
-    for(let i=29;i>=0;i--) days.push(shiftDate(t,-i));
-    const doneN = days.filter(d=>h.log.includes(d)).length;
-    return `<div class="card">
-      <div class="row">
-        <span class="dot" style="background:${h.color};width:11px;height:11px"></span>
-        <span style="font-weight:600">${esc(h.name)}</span>
-        <span class="pill pill-ok">连续 ${streak(h)} 天</span>
-        <span class="acts-push" style="margin-left:auto"></span>
-        <button class="btn btn-sm btn-danger" data-act="delHabit" data-id="${h.id}">删除</button>
+/* ---------- 教师编考试追踪 ---------- */
+const EXAM_STAGES = {
+  '备考中':{color:'#9B72CF', pill:''},
+  '已笔试':{lab:'已笔试', color:'#E8A33D', pill:''},
+  '已进面':{color:'#2E86C1', pill:'pill-ok'},
+  '已结束':{color:'#3FA46A', pill:'pill-ok'}
+};
+function examColor(st){ return (EXAM_STAGES[st]||EXAM_STAGES['备考中']).color; }
+function examNum(x){ return (x===''||x==null||x===undefined||x==='—') ? null : Number(x); }
+
+function renderExam(){
+  const list = (S.exams||[]).slice().sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  const cnt = {备考中:0,已笔试:0,已进面:0,已结束:0};
+  S.exams.forEach(e=>{ if(cnt[e.stage]!==undefined) cnt[e.stage]++; });
+
+  /* 顶部横幅：最近一场 / 下一场 */
+  const next = (S.exams||[]).filter(e=>e.stage==='备考中' && e.date).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const latest = (S.exams||[]).filter(e=>e.date).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  if(!S.exams.length){
+    $('#examHero').innerHTML = `<div class="row"><div><div style="font-size:15px;font-weight:600">还没有考试记录</div>
+      <div class="small muted mt">在下面「添加考试记录」建档，之后每次考试更新成绩即可</div></div>`;
+  } else {
+    const days = next ? daysBetween(todayStr(), next.date) : null;
+    $('#examHero').innerHTML = `
+      <div class="row" style="gap:16px;flex-wrap:wrap">
+        <div><div class="small muted">考试时间</div><div style="font-size:16px;font-weight:600">${latest ? esc(latest.name) : '—'}</div></div>
+        <div><div class="small muted">距下一场</div><div style="font-size:20px;font-weight:700;color:var(--accent)">${next ? (days>=0?days+' 天':'已过') : '—'}</div></div>
+        <div><div class="small muted">已记录</div><div style="font-size:20px;font-weight:700">${S.exams.length} 场</div></div>
+        <div><div class="small muted">已进面</div><div style="font-size:20px;font-weight:700">${cnt['已进面']+cnt['已结束']} 场</div></div>
       </div>
-      <div class="heat mt">${days.map(d=>
-        `<i title="${d}" style="${h.log.includes(d) ? `background:${h.color}` : ''}"></i>`).join('')}</div>
-      <div class="row mt">
-        <span class="small muted grow">近 30 天完成 ${doneN} / 30（<b>${Math.round(doneN/30*100)}%</b>）</span>
-        <button class="btn btn-sm ${h.log.includes(t)?'':'btn-primary'}" data-act="toggleHabit" data-id="${h.id}">
-          ${h.log.includes(t) ? '今天已打卡' : '今天打卡'}
-        </button>
+      <div class="small muted mt">状态分布：备考中 ${cnt['备考中']} · 已笔试 ${cnt['已笔试']} · 已进面 ${cnt['已进面']} · 已结束 ${cnt['已结束']}</div>`;
+  }
+
+  // 指标
+  const written = S.exams.filter(e=>isNum(e.written)).map(e=>Number(e.written));
+  const avgW = written.length ? (written.reduce((a,b)=>a+b,0)/written.length).toFixed(1) : '—';
+  const maxW = written.length ? Math.max(...written) : '—';
+  const interviewed = S.exams.filter(e=>e.interviewed || e.stage==='已进面' || e.stage==='已结束').length;
+  const admitted = S.exams.filter(e=>e.result==='已上岸'||e.result==='录用').length;
+  $('#examMetrics').innerHTML = [
+    {lab:'平均笔试分', num:avgW, unit:'', who:'hachi'},
+    {lab:'最高笔试分', num:maxW, unit:'', who:'kuri'},
+    {lab:'进面场次', num:interviewed, unit:'场', who:'chiikawa'},
+    {lab:'上岸/录用', num:admitted, unit:'场', who:'usagi'}
+  ].map(x=>`<div class="metric"><div><div class="lab">${x.lab}</div><div class="num">${x.num}<span class="unit">${x.unit}</span></div></div>${mascot(x.who,30)}</div>`).join('');
+
+  // 笔试趋势
+  const pts = S.exams.filter(e=>isNum(e.written)).slice().reverse();
+  $('#examTrend').innerHTML = pts.length>=2 ? examLine(pts) : (pts.length ? examLine(pts) : emptyBox('usagi','还没有笔试成绩，去下面「更新成绩」填一下'));
+
+  // 状态分布
+  const distCounts = [['备考中',cnt['备考中']||0,'#B7C3EC'],['已笔试',cnt['已笔试']||0,'#E8B15C'],['已进面',cnt['已进面']||0,'#3FA46A'],['已结束',cnt['已结束']||0,'#9B72CF']];
+  $('#examDist').innerHTML = donut(distCounts.filter(x=>x[1]>0).map(x=>({lab:x[0],value:x[1],color:x[2]})),150,'场次',S.exams.length+' 场');
+
+  // 记录列表（用顶部的 list）
+  $('#examList').innerHTML = list.length ? list.map(e=>{
+    const st = e.stage||'备考中';
+    const stColor = ({'备考中':'#7781A2','已笔试':'#E8A33D','已进面':'#3FA46A','已结束':'#9B72CF'})[st] || '#7781A2';
+    return `<div class="card" style="margin-bottom:10px">
+      <div class="row" style="gap:10px;flex-wrap:wrap">
+        <span style="font-weight:600">${esc(e.name)}</span>
+        <span class="pill" style="background:${stColor};color:#fff">${esc(st)}</span>
+        ${e.result ? `<span class="pill pill-ok">${esc(e.result)}</span>`:''}
+        <span class="acts-push" style="margin-left:auto"></span>
+        <span class="small muted">${esc(e.date||'')}</span>
+      </div>
+      <div class="grid4 mt">
+        <div><div class="small muted">笔试分数</div><div style="font-weight:600;font-size:16px">${isNum(e.written)?e.written:'—'}</div></div>
+        <div><div class="small muted">笔试排名</div><div style="font-weight:600;font-size:16px">${e.rank||'—'}</div></div>
+        <div><div class="small muted">是否进面</div><div style="font-weight:600;font-size:16px">${e.interviewed?'是':'否'}</div></div>
+        <div><div class="small muted">面试分数</div><div style="font-weight:600;font-size:16px">${isNum(e.interview)?e.interview:'—'}</div></div>
+      </div>
+      <div class="row mt" style="gap:8px;flex-wrap:wrap">
+        <button class="btn btn-sm btn-primary" data-act="editExam" data-id="${e.id}">更新成绩</button>
+        <button class="btn btn-sm btn-danger" data-act="delExam" data-id="${e.id}">删除</button>
+        ${e.note ? `<span class="small muted grow">备注：${esc(e.note)}</span>`:''}
       </div>
     </div>`;
-  }).join('');
+  }).join('') : emptyBox('usagi','还没有考试记录，点上面「添加」建一条');
 }
+
+/* 笔试成绩折线（复用画布外的 SVG） */
+function examLine(pts){
+  const W=520,H=180,padL=34,padR=16,padT=16,padB=26;
+  const vals=pts.map((p,i)=>({v:Number(p.written),i,t:p.date||p.name}));
+  const min=Math.min(...vals.map(x=>x.v))-5, max=Math.max(...vals.map(x=>x.v))+5;
+  const span=Math.max(1,max-min);
+  const X=i=> padL + (pts.length===1?(W-padL-padR)/2:i*(W-padL-padR)/(pts.length-1));
+  const Y=v=> padT + (max-v)/span*(H-padT-padB);
+  const poly=vals.map(x=>`${X(x.i)},${Y(x.v)}`).join(' ');
+  const circles=vals.map(x=>`<circle cx="${X(x.i)}" cy="${Y(x.v)}" r="4" fill="var(--accent)"/><text x="${X(x.i)}" y="${Y(x.v)-9}" text-anchor="middle" font-size="11" fill="var(--text)">${x.v}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+    ${[0,1,2].map(k=>{const y=padT+k*(H-padT-padB)/2;return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--line)"/>`;}).join('')}
+    <polyline points="${poly}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${circles}
+    ${vals.map(x=>`<text x="${X(x.i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--text-3)">${esc(String(x.t).slice(5,10))}</text>`).join('')}
+  </svg>`;
+}
+function isNum(x){ return x!=='' && x!=null && x!==undefined && !isNaN(Number(x)); }
+function daysBetween(a,b){ const A=new Date(a+'T00:00:00'),B=new Date(b+'T00:00:00'); return Math.round((B-A)/86400000); }
+
 /* ---------- 学习闪卡 ----------
    复习间隔用「莱特纳盒子」的简化版：记住一次就往后挪一格，间隔越来越长 */
 const INTERVALS = [1, 2, 4, 7, 15];          // 第 0~4 格对应的复习间隔（天）
@@ -1296,7 +1468,7 @@ function vocabRing(items, size, centerTop, centerMain){
       stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"
       transform="rotate(-90 ${cx} ${cy})"/>`;
     off += len; return seg;
-  }).join('') : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#FADCE6" stroke-width="${w}"/>`;
+  }).join('') : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="${w}"/>`;
   return `<div class="row" style="gap:14px;align-items:center;justify-content:center">
     <div style="position:relative;flex:0 0 auto">
       <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${arcs}</svg>
@@ -1341,7 +1513,7 @@ function vocabTrend(){
     line += `<text x="${p.x.toFixed(1)}" y="${(p.y-9).toFixed(1)}" text-anchor="middle" font-size="10" fill="#E5495E">${p.acc}%</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="xMidYMid meet">
-    <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#F6CFDC"/>
+    <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="var(--line)"/>
     ${bars}${line}
   </svg>`;
 }
@@ -1669,6 +1841,223 @@ function clearImportedFn(){
   $('#importPrev').innerHTML = `<div class="small muted">已清空 ${n} 个导入词。</div>`;
 }
 
+/* ============================================================
+   联网词典补全：上传 txt -> 查音标/释义/例句
+   主源 dictionaryapi.dev（英文释义+音标+例句），翻译源 translate.googleapis.com（中文释义）
+   两个接口都返回 Access-Control-Allow-Origin: *，可在浏览器直接跨域请求
+   ============================================================ */
+const DICT_API = 'https://api.dictionaryapi.dev/api/v2/entries/en/';
+const TRANS_API = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=';
+let ENRICHING = false;
+
+/* 从词文本里抽出英文单词（忽略已带释义的行，只取第一个 token） */
+function extractWords(text){
+  return String(text||'').split(/\r?\n/).map(l=>l.trim())
+    .filter(Boolean)
+    .map(l=> l.split(/\s*[|｜\t]| {2,}/)[0].trim())
+    .filter(w=> /^[A-Za-z][A-Za-z'’\- ]*$/.test(w));
+}
+
+/* 单个词查词典：返回 {ph, mean, ex, exCn} */
+async function lookupWord(word){
+  const out = {ph:'', mean:'', ex:'', exCn:''};
+  // 音标 + 英文释义 + 例句
+  try{
+    const r = await fetch(DICT_API + encodeURIComponent(word));
+    if(r.ok){
+      const arr = await r.json();
+      const w = Array.isArray(arr) ? arr[0] : null;
+      if(w){
+        out.ph = w.phonetic || (w.phonetics||[]).map(p=>p.text).find(Boolean) || '';
+        const meanings = w.meanings || [];
+        if(meanings.length){
+          const d0 = meanings[0].definitions && meanings[0].definitions[0];
+          const pos = meanings[0].partOfSpeech || '';
+          if(d0){
+            out.ex = d0.example || '';
+            out._enDef = (pos ? pos + '. ' : '') + d0.definition;
+          }
+        }
+      }
+    }
+  }catch(e){ /* 网络失败就留空，继续用翻译兜底 */ }
+  // 中文释义：优先从本机已有词库里找，找到就不联网（更快也更准）
+  const local = vocabPool().find(x => String(x.word).toLowerCase() === word.toLowerCase() && x.mean);
+  if(local && local.mean){ out.mean = local.mean; if(!out.ph) out.ph = local.ph||''; if(!out.ex) out.ex = local.ex||''; }
+  else {
+    try{
+      const q = out._enDef || word;
+      const r = await fetch(TRANS_API + encodeURIComponent(q));
+      if(r.ok){
+        const j = await r.json();
+        const cn = (j && j[0] || []).map(x=>x[0]).join('').trim();
+        if(cn) out.mean = cn;
+      }
+    }catch(e){}
+  }
+  // 例句的中文翻译（可选，失败不影响）
+  if(out.ex){
+    try{
+      const r = await fetch(TRANS_API + encodeURIComponent(out.ex));
+      if(r.ok){ const j = await r.json(); out.exCn = (j && j[0] || []).map(x=>x[0]).join('').trim(); }
+    }catch(e){}
+  }
+  delete out._enDef;
+  return out;
+}
+
+/* 上传 txt：把单词写入文本框，等用户点“补全” */
+function pickWordFileFn(){
+  const inp = $('#wordFile');
+  if(inp) inp.click();
+}
+function onWordFileChosen(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const words = extractWords(String(reader.result||''));
+    $('#importWords').value = words.map(w=>`${w} |  |  | `).join('\n');
+    PENDING_IMPORT = [];
+    $('#enrichStatus').innerHTML = `<span style="color:var(--accent)">已读取 ${words.length} 个单词，点「联网补全」查音标/释义/例句</span>`;
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+/* 联网补全：逐词查词典，写回文本框（带进度） */
+async function enrichWordsFn(){
+  if(ENRICHING){ return; }
+  const lines = String($('#importWords').value||'').split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length){ alert('请先上传 txt 或在文本框里写单词'); return; }
+  const st = $('#enrichStatus');
+  ENRICHING = true;
+  const total = lines.length;
+  const out = [];
+  let done = 0, okN = 0;
+  // 每 5 个一批并发，避免瞬间发出太多请求
+  const batch = 5;
+  for(let i=0;i<lines.length;i+=batch){
+    const grp = lines.slice(i, i+batch);
+    await Promise.all(grp.map(async line=>{
+      const parts = line.split(/\s*[|｜]\s*/);
+      const word = (parts[0]||'').trim();
+      if(!word){ out.push(line); done++; return; }
+      // 已有中文释义（第 3 段）就跳过联网
+      if(parts[2] && parts[2].trim()){
+        out.push(line); done++; okN++; return;
+      }
+      try{
+        const info = await lookupWord(word);
+        const mean = info.mean || (info.ex ? '(英) '+info.ex.slice(0,60) : '');
+        if(mean) okN++;
+        out.push([word, info.ph||'', mean, info.ex||'', info.exCn||''].join(' | '));
+      }catch(e){ out.push(line); }
+      done++;
+      if(st) st.textContent = `补全中... ${done}/${total}`;
+    }));
+  }
+  $('#importWords').value = out.join('\n');
+  PENDING_IMPORT = [];
+  if(st) st.innerHTML = `<span style="color:var(--accent)">补全完成：${okN}/${total} 个查到释义，检查后到下方预览并导入</span>`;
+  ENRICHING = false;
+}
+
+/* ---------- 自建词库 ---------- */
+function customBankColor(i){ return ['#6C7BF0','#3FA46A','#E88B3C','#9B72CF','#2E86C1','#E05260','#5AA9C9'][i%7]; }
+function addCustomBankFn(){
+  const name = v('#newBankName');
+  if(!name){ $('#newBankName').focus(); return; }
+  if(Object.values(VOCAB_BANKS).some(b=>b.name===name)){ alert('这个词库已存在'); return; }
+  const id = 'cb_' + uid();
+  S.vocab.customBanks.push({id, name, color: customBankColor(S.vocab.customBanks.length)});
+  VOCAB_BANKS[id] = {name, color:customBankColor(S.vocab.customBanks.length-1), desc:'自建词库', words:[]};
+  if(!S.vocab.banks.includes(id)) S.vocab.banks.push(id);
+  $('#newBankName').value='';
+  save(); renderVocab();
+}
+function delCustomBankFn(el){
+  const id = el.dataset.id;
+  const bank = S.vocab.customBanks.find(b=>b.id===id); if(!bank) return;
+  const cnt = vocabPool().filter(w=>w.bank===id).length;
+  if(!confirm(`删除词库「${bank.name}」？其中 ${cnt} 个词会一起移除（已学进度保留）。`)) return;
+  S.vocab.customBanks = S.vocab.customBanks.filter(b=>b.id!==id);
+  S.vocab.imported = (S.vocab.imported||[]).filter(w=>w.bank!==id);
+  S.vocab.daily = (S.vocab.daily||[]).filter(w=>w.bank!==id);
+  S.vocab.banks = (S.vocab.banks||[]).filter(b=>b!==id);
+  delete VOCAB_BANKS[id];
+  save(); renderVocab(); renderDash();
+}
+function fillBankSelects(){
+  // 让自建词库出现在所有“归入/追加到”下拉里
+  const opts = (S.vocab.customBanks||[]).map(b=>`<option value="${b.id}">追加到：${esc(b.name)}</option>`).join('');
+  ['#importBank','#marketBank','#onBank','#dailyBank'].forEach(sel=>{
+    const el = $(sel); if(!el) return;
+    el.querySelectorAll('option[data-custom]').forEach(o=>o.remove());
+    if(opts) el.insertAdjacentHTML('beforeend', opts.replace(/<option /g,'<option data-custom="1" '));
+  });
+}
+
+/* ---------- 每日生词 ---------- */
+async function addDailyWordFn(){
+  const word = v('#dailyWord');
+  if(!word){ $('#dailyWord').focus(); return; }
+  const bank = $('#dailyBank') ? $('#dailyBank').value : 'mine';
+  const st = $('#enrichStatus');
+  if(st) st.textContent = `正在查「${word}」的释义...`;
+  const info = await lookupWord(word);
+  const mean = info.mean || '(待补中文释义)';
+  const id = 'day_' + uid();
+  S.vocab.daily.push({id, bank, word, ph:info.ph, mean, ex:info.ex, exCn:info.exCn, date:todayStr()});
+  // 同步进 imported，让它进入记忆曲线复习
+  S.vocab.imported.push({id, bank, word, ph:info.ph, mean, ex:info.ex, exCn:info.exCn});
+  if(!S.vocab.banks.includes(bank)) S.vocab.banks.push(bank);
+  $('#dailyWord').value='';
+  save(); renderVocab(); renderDash();
+  if(st) st.textContent = `已记下「${word}」`;
+}
+function renderDailyGroups(){
+  const box = $('#dailyGroups'); if(!box) return;
+  const groups = {};
+  (S.vocab.daily||[]).forEach(w=>{ (groups[w.date]=groups[w.date]||[]).push(w); });
+  const dates = Object.keys(groups).sort((a,b)=>b.localeCompare(a)).slice(0,14);
+  box.innerHTML = dates.length ? dates.map(d=>{
+    const arr = groups[d];
+    return `<div style="margin-bottom:10px">
+      <div class="small muted" style="font-weight:600">${esc(d)} · ${arr.length} 词</div>
+      <div class="row mt" style="gap:6px;flex-wrap:wrap">${arr.map(w=>
+        `<span class="v-chip"><b>${esc(w.word)}</b><span class="muted">${esc(w.mean.slice(0,12))}</span>
+          <a href="javascript:void(0)" data-act="delDailyWord" data-id="${w.id}" style="color:var(--danger);margin-left:4px">×</a></span>`).join('')}</div>
+    </div>`;
+  }).join('') : '<div class="small muted">还没有每日生词记录</div>';
+}
+
+/* ---------- 主题切换 ---------- */
+const THEMES = [
+  {id:'candy',  name:'缤纷彩', swatch:'linear-gradient(135deg,#6C7BF0,#F0888C,#E8A33D,#3FA46A)'},
+  {id:'sakura', name:'樱花粉', swatch:'linear-gradient(135deg,#EE6E9F,#F7A8C3)'},
+  {id:'ocean',  name:'海洋蓝', swatch:'linear-gradient(135deg,#2E86C1,#48B0C9)'},
+  {id:'forest', name:'薄荷绿', swatch:'linear-gradient(135deg,#3FA46A,#8ED0A8)'},
+  {id:'violet', name:'香芋紫', swatch:'linear-gradient(135deg,#8E6CD0,#C9A0D6)'},
+  {id:'sunset', name:'暖阳橙', swatch:'linear-gradient(135deg,#E78B3C,#F3C077)'},
+  {id:'night',  name:'夜读黑', swatch:'linear-gradient(135deg,#272C40,#545C7E)'},
+];
+function applyTheme(){
+  const t = (S.ui && S.ui.theme) || 'candy';
+  document.body.setAttribute('data-theme', t);
+}
+function renderThemePicker(){
+  const box = $('#themePicker'); if(!box) return;
+  const cur = (S.ui && S.ui.theme) || 'candy';
+  box.innerHTML = THEMES.map(t=>
+    `<div class="theme-swatch ${t.id===cur?'on':''}" data-act="setTheme" data-t="${t.id}">
+       <div class="chip" style="background:${t.swatch}"></div><div class="nm">${t.name}</div>
+     </div>`).join('');
+}
+function setTheme(t){
+  if(!THEMES.some(x=>x.id===t)) return;
+  S.ui = S.ui || {}; S.ui.theme = t;
+  applyTheme(); save(); renderThemePicker();
+}
+
 const VR = {active:false, queue:[], i:0, show:false, dueCount:0, ok:0, half:0, no:0};
 function renderVocabReview(){
   const box = $('#vocabReview');
@@ -1716,6 +2105,9 @@ function renderVocabReview(){
 function renderVocab(){
   ensureVocabFields();
   pruneVocabHistory();
+  // 把自建词库注册进 VOCAB_BANKS，让所有按 id 取名字的地方都能识别
+  (S.vocab.customBanks||[]).forEach((b,i)=>{ VOCAB_BANKS[b.id] = {name:b.name, color:b.color||customBankColor(i), desc:'自建词库', words:[]}; });
+  fillBankSelects();
   const t = todayStr();
   const rec = todayRecommend();
   const h = S.vocab.history[t] || {done:0, ok:0, half:0, no:0};
@@ -1822,6 +2214,17 @@ function renderVocab(){
           ${w.bank === 'custom' ? `<button class="btn btn-sm btn-danger" data-act="delCustomWord" data-id="${esc(w.id)}">删</button>` : ''}</td>
       </tr>`;
     }).join('')}</tbody></table>` : emptyBox('usagi','这里还没有单词，去上面添加或勾选词库');
+
+  /* 自建词库 chips */
+  const cbBox = $('#customBanks');
+  if(cbBox){
+    cbBox.innerHTML = (S.vocab.customBanks||[]).length ? S.vocab.customBanks.map(b=>{
+      const cnt = vocabPool().filter(w=>w.bank===b.id).length;
+      return `<span class="pill" style="background:${b.color};color:#fff;padding:5px 10px">${esc(b.name)} · ${cnt} 词
+        <a href="javascript:void(0)" data-act="delCustomBank" data-id="${b.id}" style="color:#fff;margin-left:6px">×</a></span>`;
+    }).join('') : '<span class="small muted">还没有自建词库，在上面新建一个吧</span>';
+  }
+  renderDailyGroups();
 }
 
 /* ---------- 备份与设置 ---------- */
@@ -1844,7 +2247,7 @@ function renderSetting(){
   try{ bytes = new Blob([JSON.stringify(S)]).size; }catch(e){}
   $('#storeInfo').innerHTML = `
     当前浏览器键名：<code>kitty_v1</code> · 已用约 ${(bytes/1024).toFixed(1)} KB（上限一般 5 MB，够写很多年）<br>
-    待办 ${S.todos.length} 条 · 消费 ${S.expenses.length} 笔 · 习惯 ${S.habits.length} 个 · 卡片 ${S.cards.length} 张 · 单词已学 ${Object.keys(S.vocab.progress).length} 个`;
+    待办 ${S.todos.length} 条 · 消费 ${S.expenses.length} 笔 · 考试 ${S.exams.length} 场 · 卡片 ${S.cards.length} 张 · 单词已学 ${Object.keys(S.vocab.progress).length} 个`;
 
   // 云端同步状态（正在打字时不回填，免得打断输入）
   ensureSyncFields();
@@ -1860,6 +2263,7 @@ function renderSetting(){
     ? `同步码已记住（${S.sync.code.slice(0,10)}…，走 ${via}${autoOn ? ' · 自动同步开启' : ' · 自动同步已关闭'}） · 本机最近一次同步：${S.sync.at || '还没推拉过'}`
     : '还没有云端存档：选好方式（Gist 需先填 Token），再点「创建云端存档」。';
   renderTokenStatus();
+  renderThemePicker();
 }
 
 /* ============================================================
@@ -1941,25 +2345,58 @@ const ACT = {
     save(); renderExpense(); renderDash();
   },
 
-  /* ---- 习惯 ---- */
-  addHabit(){
-    const name = v('#habitName');
-    if(!name){ $('#habitName').focus(); return; }
-    S.habits.push({id:uid(), name, color:v('#habitColor'), log:[], createdAt:todayStr()});
-    $('#habitName').value='';
-    save(); renderHabit(); renderDash();
+  /* ---- 教师编考试 ---- */
+  addExam(){
+    const name = v('#examName');
+    if(!name){ $('#examName').focus(); return; }
+    const ex = {id:uid(), name, date:v('#examDate')||todayStr(), stage:v('#examStage')||'备考中',
+      written:'', rank:'', line:'', interviewed:false, interview:'', total:'', result:'', note:''};
+    S.exams.push(ex);
+    $('#examName').value='';
+    save(); renderExam(); renderDash();
   },
-  toggleHabit(el){
-    const h = S.habits.find(x=>x.id===el.dataset.id); if(!h) return;
-    const t = todayStr();
-    h.log = h.log.includes(t) ? h.log.filter(d=>d!==t) : h.log.concat(t);
-    save(); renderHabit(); renderDash();
+  editExam(el){
+    const e = S.exams.find(x=>x.id===el.dataset.id); if(!e) return;
+    const box = $('#examList');
+    const card = (typeof el.closest==='function') ? el.closest('.card') : null;
+    if(!card) return;
+    // 在卡片下方插入编辑表单（再点一次收起）
+    const exists = card.querySelector('.exam-edit');
+    if(exists){ exists.remove(); return; }
+    const form = document.createElement('div');
+    form.className = 'exam-edit card mt';
+    form.style.background = 'var(--surface-2)';
+    form.innerHTML = `
+      <div class="form" style="flex-wrap:wrap">
+        <label class="small muted">笔试分数<input type="number" class="mt" id="ee_written" value="${e.written||''}" maxlength="8" style="width:100px;display:block"></label>
+        <label class="small muted">笔试排名<input type="number" id="ee_rank" value="${e.rank||''}" style="width:90px;display:block;margin-top:4px"></label>
+        <label class="small muted">进面分数线<input type="number" id="ee_line" value="${e.line||''}" style="width:100px;display:block;margin-top:4px"></label>
+        <label class="small muted">面试分数<input type="number" id="ee_interview" value="${e.interview||''}" style="width:100px;display:block;margin-top:4px"></label>
+        <label class="small muted">总成绩<input type="number" id="ee_total" value="${e.total||''}" style="width:100px;display:block;margin-top:4px"></label>
+      </div>
+      <div class="form mt" style="flex-wrap:wrap">
+        <label class="small muted"><input type="checkbox" id="ee_interviewed" ${e.interviewed?'checked':''}> 是否进面</label>
+        <select id="ee_stage" style="width:120px">${['备考中','已笔试','已进面','已结束'].map(s=>`<option value="${s}" ${s===e.stage?'selected':''}>${s}</option>`).join('')}</select>
+        <select id="ee_result" style="width:120px">${['','已上岸','录用','未录取','弃考'].map(s=>`<option value="${s}" ${s===(e.result||'')?'selected':''}>${s||'结果未定'}</option>`).join('')}</select>
+        <input type="text" id="ee_note" value="${esc(e.note||'')}" placeholder="备注（岗位、备考心得）" style="width:200px">
+        <button class="btn btn-sm btn-primary" data-act="saveExam" data-id="${e.id}">保存成绩</button>
+      </div>`;
+    card.appendChild(form);
+    form.scrollIntoView({block:'nearest'});
   },
-  delHabit(el){
-    const h = S.habits.find(x=>x.id===el.dataset.id); if(!h) return;
-    if(!confirm(`删除习惯「${h.name}」？打卡记录会一起没掉。`)) return;
-    S.habits = S.habits.filter(x=>x.id!==el.dataset.id);
-    save(); renderHabit(); renderDash();
+  saveExam(el){
+    const e = S.exams.find(x=>x.id===el.dataset.id); if(!e) return;
+    e.written = v('#ee_written'); e.rank = v('#ee_rank'); e.line = v('#ee_line');
+    e.interview = v('#ee_interview'); e.total = v('#ee_total');
+    e.interviewed = $('#ee_interviewed') ? $('#ee_interviewed').checked : e.interviewed;
+    e.stage = v('#ee_stage') || e.stage; e.result = v('#ee_result'); e.note = v('#ee_note');
+    save(); renderExam(); renderDash();
+  },
+  delExam(el){
+    const e = S.exams.find(x=>x.id===el.dataset.id); if(!e) return;
+    if(!confirm(`删除考试「${e.name}」？`)) return;
+    S.exams = S.exams.filter(x=>x.id!==el.dataset.id);
+    save(); renderExam(); renderDash();
   },
 
   /* ---- 闪卡 ---- */
@@ -2012,6 +2449,58 @@ const ACT = {
   toggleOnline(el){ toggleOnlineFn(el.dataset.id); },
   delOnline(el){ delOnlineSourceFn(el.dataset.id); },
   demoOnline(){ demoOnlineFn(); },
+  pickWordFile(){ pickWordFileFn(); },
+  enrichWords(){ enrichWordsFn(); },
+  addCustomBank(){
+    const name = v('#newBankName');
+    if(!name){ $('#newBankName').focus(); return; }
+    const id = 'cb_' + Date.now().toString(36);
+    const color = ['#6C7BF0','#3FA46A','#E88B3C','#9B72CF','#2E86C1'][S.vocab.customBanks.length % 5];
+    S.vocab.customBanks.push({id, name, color});
+    if(!S.vocab.banks.includes(id)) S.vocab.banks.push(id);
+    $('#newBankName').value = '';
+    save(); renderVocab();
+  },
+  delCustomBank(el){
+    const id = el.dataset.id;
+    const b = S.vocab.customBanks.find(x=>x.id===id); if(!b) return;
+    const cnt = (S.vocab.imported||[]).filter(w=>w.bank===id).length + (S.vocab.daily||[]).filter(w=>w.bank===id).length;
+    if(!confirm(`删除词库「${b.name}」？其中 ${cnt} 个词会一起移除。`)) return;
+    S.vocab.customBanks = S.vocab.customBanks.filter(x=>x.id!==id);
+    S.vocab.banks = S.vocab.banks.filter(x=>x!==id);
+    S.vocab.imported = (S.vocab.imported||[]).filter(w=>w.bank!==id);
+    S.vocab.daily = (S.vocab.daily||[]).filter(w=>w.bank!==id);
+    delete VOCAB_BANKS[id];
+    save(); renderVocab(); renderDash();
+  },
+  addDailyWord(){
+    const word = v('#dailyWord');
+    if(!word){ $('#dailyWord').focus(); return; }
+    const bank = v('#dailyBank') || 'mine';
+    const id = 'day_' + uid();
+    S.vocab.daily.push({id, bank, word, ph:'', mean:'', ex:'', exCn:'', date:todayStr()});
+    // 同步进 imported，让它进入记忆曲线复习（用相同 id，删除时可对应）
+    S.vocab.imported.push({id, bank, word, ph:'', mean:'', ex:'', exCn:'', fromDaily:true});
+    if(!S.vocab.banks.includes(bank)) S.vocab.banks.push(bank);
+    $('#dailyWord').value = '';
+    save(); renderVocab(); renderDash();
+    // 后台补释义（不阻塞）
+    lookupWord(word).then(info=>{
+      const dw = S.vocab.daily.find(x=>x.id===id);
+      if(dw){ dw.ph=info.ph; dw.mean=info.mean; dw.ex=info.ex; dw.exCn=info.exCn; }
+      const im = S.vocab.imported.find(x=>x.id===id);
+      if(im){ im.ph=info.ph; im.mean=info.mean; im.ex=info.ex; im.exCn=info.exCn; }
+      save(false); renderVocab();
+    }).catch(()=>{});
+  },
+  delDailyWord(el){
+    const id = el.dataset.id;
+    S.vocab.daily = (S.vocab.daily||[]).filter(x=>x.id!==id);
+    S.vocab.imported = (S.vocab.imported||[]).filter(x=>x.id!==id);
+    delete S.vocab.progress[id];
+    save(); renderVocab(); renderDash();
+  },
+  setTheme(el){ setTheme(el.dataset.t); },
   previewImport(){ previewImportFn(); },
   doImportVocab(){ doImportVocabFn(); },
   exportVocabBank(){ exportVocabBankFn(); },
@@ -2095,7 +2584,7 @@ const ACT = {
     download(`消费流水_${pick}_${todayStr()}.csv`, '\ufeff' + head + '\n' + body.join('\n'), 'text/csv;charset=utf-8');
   },
   demo(){
-    if((S.todos.length + S.expenses.length + S.habits.length + S.cards.length + Object.keys(S.vocab.progress).length) > 0
+    if((S.todos.length + S.expenses.length + S.exams.length + S.cards.length + Object.keys(S.vocab.progress).length) > 0
         && !confirm('载入示例数据会覆盖现在的全部内容，确定要看效果？')) return;
     S = demoData(); save(); renderAll(); alert('示例数据已载入，随便点着试，满意后可以在「备份与设置」里清空。');
   },
@@ -2384,6 +2873,7 @@ document.addEventListener('change', e => {
   const el = e.target;
   if(el.id === 'expMonth'){ renderExpense(); return; }
   if(el.id === 'fileBackup' && el.files[0]){ loadBackup(el); return; }
+  if(el.id === 'wordFile' && el.files[0]){ onWordFileChosen(el.files[0]); el.value=''; return; }
   if(el.id === 'syncCode'){                         // 手动填/改同步码，记住它
     ensureSyncFields();
     S.sync.code = el.value.trim(); save();
@@ -2417,7 +2907,7 @@ document.addEventListener('change', e => {
 function switchView(name){
   $$('.view').forEach(s=>s.classList.toggle('on', s.id === 'view-'+name));
   $$('.nav-i').forEach(b=>b.classList.toggle('on', b.dataset.v === name));
-  $('#pageTitle').textContent = {dash:'概览', todo:'待办清单', expense:'消费记账', habit:'习惯打卡', vocab:'单词 · 闪卡', setting:'备份与设置'}[name] || '';
+  $('#pageTitle').textContent = {dash:'概览', todo:'待办清单', expense:'消费记账', exam:'教师编考试', vocab:'单词 · 闪卡', setting:'备份与设置'}[name] || '';
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -2604,13 +3094,11 @@ function demoData(){
     {id:uid(), title:'Pandas groupby 练习题 10 道', pri:'P2', cat:'学习', due:shiftDate(T,-1), done:false, createdAt:T},
     {id:uid(), title:'交本周的实习周记', pri:'P1', cat:'生活', due:shiftDate(T,-2), done:true, doneAt:shiftDate(T,-2), createdAt:T},
   ];
-  // 习惯：最近一段时间随机打上线
-  const mk = (name,color,dates)=>({id:uid(), name, color, log:dates, createdAt:shiftDate(T,-40)});
-  const rand = (n, p) => Array.from({length:n},(_,i)=>shiftDate(T, -(n-i))).filter(()=>Math.random()<p);
-  d.habits = [
-    mk('法语朗读 15 分钟', '#9CC08E', Array.from({length:13},(_,i)=>shiftDate(T,-i))),
-    mk('Python 练习 30 分钟', '#8FB6C9', rand(20, .75)),
-    mk('跑步 3 公里', '#E6A2A8', rand(20, .5)),
+  // 教师编考试：几场示例记录
+  d.exams = [
+    {id:uid(), name:'2026 江苏教师编·小学英语', date:shiftDate(T,45), stage:'备考中', written:'', rank:'', line:'', interviewed:false, interview:'', total:'', result:'', note:'目标岗位：南京江北新区'},
+    {id:uid(), name:'2026 浙江教师编·初中英语', date:shiftDate(T,-30), stage:'已进面', written:'72.5', rank:'3', line:'68', interviewed:true, interview:'', total:'', result:'', note:'笔试第3进面，面试待考'},
+    {id:uid(), name:'2025 安徽教师编·小学英语', date:shiftDate(T,-120), stage:'已结束', written:'68', rank:'8', line:'70', interviewed:false, interview:'', total:'', result:'未录取', note:'差2分进面，继续加油'},
   ];
   // 卡片：不同 box，间隔不同
   d.cards = [
@@ -2684,7 +3172,7 @@ function demoData(){
    ============================================================ */
 function renderAll(){
   renderTop();
-  renderDash(); renderTodo(); renderExpense(); renderHabit(); renderCard(); renderVocab(); renderSetting();
+  renderDash(); renderTodo(); renderExpense(); renderExam(); renderCard(); renderVocab(); renderSetting();
 }
 
 /* 把 <span data-mascot="hachi" data-size="22"></span> 换成真正的 SVG */
@@ -2695,6 +3183,7 @@ function paintMascots(){
 }
 
 function init(){
+  applyTheme();
   paintMascots();
   $('#expDate').value = todayStr();
   if(!$('#todoDue').value) $('#todoDue').value = todayStr();
@@ -2707,8 +3196,8 @@ function init(){
 
   // 回车快速提交：在哪个输入框按回车，就等于点了对应的按钮
   const ENTER = {'todoTitle':'addTodo', 'expAmount':'addExp', 'expNote':'addExp',
-                 'habitName':'addHabit', 'cardFront':'addCard', 'cardBack':'addCard',
-                 'vwWord':'addCustomWord', 'vwMean':'addCustomWord', 'catNew':'addCat'};
+                 'examName':'addExam', 'cardFront':'addCard', 'cardBack':'addCard',
+                 'vwWord':'addCustomWord', 'vwMean':'addCustomWord', 'newBankName':'addCustomBank', 'dailyWord':'addDailyWord', 'catNew':'addCat'};
   document.addEventListener('keydown', e => {
     if(e.key !== 'Enter') return;
     const a = ENTER[e.target.id];
