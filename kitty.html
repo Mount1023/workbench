@@ -252,6 +252,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .token-warn a{color:#B23A50}
 .token-warn.token-ok{background:#F1F8EE;border-color:#C9E0BE;color:#4F7038}
 .token-warn.token-ok b{color:#4F7038}
+
+/* 学习板块标签页 */
+.tabbar{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:15px}
+.tabbar button{border:none;background:transparent;padding:8px 16px;font:inherit;font-size:14px;
+  color:var(--text-2);cursor:pointer;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px}
+.tabbar button:hover{color:var(--text)}
+.tabbar button.on{color:var(--text);font-weight:600;border-bottom-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -272,8 +279,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <button class="nav-i" data-act="nav" data-v="todo"><span data-mascot="hachi" data-size="22"></span>待办清单</button>
       <button class="nav-i" data-act="nav" data-v="expense"><span data-mascot="kuri" data-size="22"></span>消费记账</button>
       <button class="nav-i" data-act="nav" data-v="habit"><span data-mascot="usagi" data-size="22"></span>习惯打卡</button>
-      <button class="nav-i" data-act="nav" data-v="card"><span data-mascot="chiikawa" data-size="22"></span>学习闪卡</button>
-      <button class="nav-i" data-act="nav" data-v="vocab"><span data-mascot="usagi" data-size="22"></span>单词记忆</button>
+      <button class="nav-i" data-act="nav" data-v="vocab"><span data-mascot="usagi" data-size="22"></span>单词 · 闪卡</button>
       <button class="nav-i" data-act="nav" data-v="setting"><span data-mascot="kuri" data-size="22"></span>备份与设置</button>
     </nav>
 
@@ -439,72 +445,148 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="grid2 mt" id="habitGrid"></div>
     </section>
 
-    <!-- ==================== 学习闪卡 ==================== -->
-    <section class="view" id="view-card">
-      <div class="form">
-        <span class="small muted">新卡片</span>
-        <input type="text" id="cardFront" class="grow" placeholder="正面：dict.get(key, default)" maxlength="120">
-        <input type="text" id="cardBack" class="grow" placeholder="背面：字典取值，键不存在时返回默认值而不是报错" maxlength="200">
-        <input type="text" id="cardTag" list="tagList" placeholder="标签" style="width:110px">
-        <datalist id="tagList">
-          <option value="Python"></option><option value="法语"></option>
-          <option value="翻译"></option><option value="英语"></option><option value="笔试行测"></option>
-        </datalist>
-        <button class="btn btn-primary" data-act="addCard">添加卡片</button>
-      </div>
-
-      <div class="row mt">
-        <button class="btn btn-sm" data-act="startReview">开始今天的复习</button>
-        <span class="small muted" id="cardStat"></span>
-      </div>
-
-      <div class="review mt" id="reviewBox" style="display:none"></div>
-
-      <div class="card mt">
-        <div class="card-t">全部卡片<span class="tail">按复习间隔自动排期：1 / 2 / 4 / 7 / 15 天</span></div>
-        <div id="cardList"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 单词记忆 ==================== -->
+    <!-- ==================== 单词 · 闪卡 ==================== -->
     <section class="view" id="view-vocab">
-      <div class="card" id="vocabToday"></div>
+      <div class="tabbar">
+        <button class="on" data-act="vocabTab" data-t="words">单词记忆</button>
+        <button data-act="vocabTab" data-t="cards">我的闪卡</button>
+      </div>
 
-      <div class="grid4 mt" id="vocabMetrics"></div>
+      <!-- ---------- 单词记忆 ---------- -->
+      <div id="pane-words">
+        <div class="card" id="vocabToday"></div>
 
-      <div class="grid2 mt">
-        <div class="card">
-          <div class="card-t">记忆阶段分布<span class="tail">按间隔重复的成长轨迹</span></div>
-          <div id="vocabDist"></div>
+        <div class="grid4 mt" id="vocabMetrics"></div>
+
+        <div class="grid2 mt">
+          <div class="card">
+            <div class="card-t">记忆阶段分布<span class="tail">按间隔重复的成长轨迹</span></div>
+            <div id="vocabDist"></div>
+          </div>
+          <div class="card">
+            <div class="card-t">近 7 日复习与正确率<span class="tail">粉色柱=复习词数 · 红线=正确率</span></div>
+            <div id="vocabTrend"></div>
+          </div>
         </div>
-        <div class="card">
-          <div class="card-t">近 7 日复习与正确率<span class="tail">粉色柱=复习词数 · 红线=正确率</span></div>
-          <div id="vocabTrend"></div>
+
+        <div class="review v-review mt" id="vocabReview" style="display:none"></div>
+
+        <div class="card mt">
+          <div class="card-t">词库与目标<span class="tail">勾选的词库才会进入每日推荐</span></div>
+          <div id="vocabBanks"></div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-t">精选词库市场<span class="tail">点一下即可导入 · 词不占本地存储</span></div>
+          <div class="row" style="flex-wrap:wrap">
+            <span class="small muted">一键导入到</span>
+            <select id="marketBank" style="width:150px">
+              <option value="mine">我的词库</option>
+              <option value="gaokao">高考高频</option>
+              <option value="tem8">专八核心</option>
+              <option value="edu">教育综合</option>
+            </select>
+            <span class="small muted" id="marketTip">选择归入的词库后，点下方词库的「一键导入」即可</span>
+          </div>
+          <div class="small muted mt" style="line-height:1.8">
+            以下为公开开源词库（来源 <b>KyleBing/english-vocabulary</b>，含中文释义），导入后自动在线加载、可随时刷新，<b>单词只留在运行内存，不写入浏览器存储</b>。
+            专八备考可先用「考研核心 / 六级核心」打基础；教育综合属专业术语，请用下方自定义网址或本地导入补充。
+          </div>
+          <div id="marketGrid" class="grid3 mt"></div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-t">在线词库<span class="tail">从网址实时加载 · 词不占本地存储</span></div>
+          <div class="form">
+            <input type="text" id="onName" placeholder="词库名称（选填）" style="width:170px">
+            <input type="text" id="onUrl" class="grow" placeholder="词库网址：raw.githubusercontent.com / Gist Raw / 任意可跨域的 JSON 或文本">
+            <select id="onBank" style="width:142px">
+              <option value="mine">归入：我的词库</option>
+              <option value="tem8">归入：专八核心</option>
+              <option value="gaokao">归入：高考高频</option>
+              <option value="edu">归入：教育综合</option>
+            </select>
+            <button class="btn btn-sm btn-primary" data-act="addOnlineSource">添加词库源</button>
+          </div>
+          <div class="small muted mt" style="line-height:1.9">
+            词库文件支持 <code>[["word","/ipa/","释义","例句"]]</code>、<code>[{"word":"...","mean":"..."}]</code>，也支持每行 <code>word | 释义</code>。<br>
+            推荐把词表存成 GitHub Gist，点「Raw」复制网址粘到上面。每次打开页面会自动重新拉取；<b>本地只保存网址，单词本身留在本次运行内存里，不写入浏览器存储</b>。若提示跨域失败，请改用 raw.githubusercontent.com 或 gist.githubusercontent.com 这类允许跨域的地址。
+          </div>
+          <div class="row mt">
+            <button class="btn btn-sm" data-act="refreshOnline">全部刷新</button>
+            <button class="btn btn-sm" data-act="demoOnline">体验示例词库</button>
+          </div>
+          <div id="onlineList" class="mt"></div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-t">本地导入词库<span class="tail">粘贴文本导入 · 存入本机浏览器</span></div>
+          <div class="row">
+            <select id="importBank" style="width:200px">
+              <option value="tem8">追加到：专八核心</option>
+              <option value="gaokao">追加到：高考高频</option>
+              <option value="edu">追加到：教育综合</option>
+              <option value="mine">追加到：我的词库（独立）</option>
+            </select>
+            <button class="btn btn-sm" data-act="previewImport">解析预览</button>
+            <button class="btn btn-sm btn-primary" data-act="doImportVocab">确认导入</button>
+            <button class="btn btn-sm" data-act="exportVocabBank">导出该词库</button>
+            <button class="btn btn-sm btn-danger" data-act="clearImported">清空此库导入词</button>
+          </div>
+          <div class="small muted mt" style="line-height:1.9">
+            每行一个词，格式自动识别（中英文标点均可）：<br>
+            <code>abandon | /əˈbændən/ | v. 放弃 | They abandoned the plan.</code><br>
+            <code>abandon　v. 放弃</code>（Tab 或连续空格分隔）或 <code>abandon,放弃</code><br>
+            也可直接粘贴 JSON：<code>[["word","/ipa/","释义","例句"]]</code> 或 <code>[{"word":"...","mean":"..."}]</code>
+          </div>
+          <textarea id="importWords" class="mt" rows="5" placeholder="把别处的词库粘贴到这里……"></textarea>
+          <div class="small mt" id="importPrev"></div>
+          <div class="small muted mt">导入的词存在本机浏览器里（计入 localStorage 用量）；同一词库里重复的词会自动跳过。</div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-t">添加自己的单词<span class="tail">例句可不填</span></div>
+          <div class="form">
+            <input type="text" id="vwWord" placeholder="单词 / 词组" style="width:170px" maxlength="60">
+            <input type="text" id="vwPh" placeholder="音标" style="width:120px" maxlength="40">
+            <input type="text" id="vwMean" class="grow" placeholder="释义：n. 温和；缓和" maxlength="160">
+            <input type="text" id="vwEx" placeholder="例句（选填）" style="width:210px" maxlength="180">
+            <button class="btn btn-primary" data-act="addCustomWord">加入单词本</button>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-t">单词本<span class="tail">按记忆曲线自动排期</span></div>
+          <div class="row" id="vocabFilters" style="gap:6px"></div>
+          <div class="vocab-list mt" id="vocabList"></div>
         </div>
       </div>
 
-      <div class="review v-review mt" id="vocabReview" style="display:none"></div>
-
-      <div class="card mt">
-        <div class="card-t">词库与目标<span class="tail">勾选的词库才会进入每日推荐</span></div>
-        <div id="vocabBanks"></div>
-      </div>
-
-      <div class="card mt">
-        <div class="card-t">添加自己的单词<span class="tail">例句可不填</span></div>
+      <!-- ---------- 我的闪卡 ---------- -->
+      <div id="pane-cards" style="display:none">
         <div class="form">
-          <input type="text" id="vwWord" placeholder="单词 / 词组" style="width:170px" maxlength="60">
-          <input type="text" id="vwPh" placeholder="音标" style="width:120px" maxlength="40">
-          <input type="text" id="vwMean" class="grow" placeholder="释义：n. 温和；缓和" maxlength="160">
-          <input type="text" id="vwEx" placeholder="例句（选填）" style="width:210px" maxlength="180">
-          <button class="btn btn-primary" data-act="addCustomWord">加入单词本</button>
+          <span class="small muted">新卡片</span>
+          <input type="text" id="cardFront" class="grow" placeholder="正面：dict.get(key, default)" maxlength="120">
+          <input type="text" id="cardBack" class="grow" placeholder="背面：字典取值，键不存在时返回默认值而不是报错" maxlength="200">
+          <input type="text" id="cardTag" list="tagList" placeholder="标签" style="width:110px">
+          <datalist id="tagList">
+            <option value="Python"></option><option value="法语"></option>
+            <option value="翻译"></option><option value="英语"></option><option value="笔试行测"></option>
+          </datalist>
+          <button class="btn btn-primary" data-act="addCard">添加卡片</button>
         </div>
-      </div>
 
-      <div class="card mt">
-        <div class="card-t">单词本<span class="tail">按记忆曲线自动排期</span></div>
-        <div class="row" id="vocabFilters" style="gap:6px"></div>
-        <div class="vocab-list mt" id="vocabList"></div>
+        <div class="row mt">
+          <button class="btn btn-sm" data-act="startReview">开始今天的复习</button>
+          <span class="small muted" id="cardStat"></span>
+        </div>
+
+        <div class="review mt" id="reviewBox" style="display:none"></div>
+
+        <div class="card mt">
+          <div class="card-t">全部卡片<span class="tail">按复习间隔自动排期：1 / 2 / 4 / 7 / 15 天</span></div>
+          <div id="cardList"></div>
+        </div>
       </div>
     </section>
 
@@ -605,12 +687,26 @@ const DEF_CATS = [
 function blankVocab(){
   return {
     progress:{},              // 单词 id -> {box, next, seen, ok, no, lastAt}
-    custom:[],                // 自己添加的单词
+    custom:[],                // 手动添加的单词
+    imported:[],              // 从外部粘贴导入的单词（存本机）
+    sources:[],               // 在线词库源配置：只存网址，词本身不落地
     history:{},               // 日期 -> {done, ok, half, no}，用于趋势图
-    banks:['tem8','gaokao','edu'],
+    banks:['tem8','gaokao','edu','mine'],
     goal:20,                  // 每日推荐新词数
     filter:'all'
   };
+}
+
+/* 老数据升级：补齐新字段；把「我的词库」打开，导入的词才能进入复习 */
+function ensureVocabFields(){
+  if(!S.vocab) S.vocab = blankVocab();
+  const b = blankVocab();
+  let changed = false;
+  Object.keys(b).forEach(k => { if(!(k in S.vocab)){ S.vocab[k] = b[k]; changed = true; } });
+  if(!Array.isArray(S.vocab.imported)){ S.vocab.imported = []; changed = true; }
+  if(!Array.isArray(S.vocab.sources)){ S.vocab.sources = []; changed = true; }
+  if(Array.isArray(S.vocab.banks) && !S.vocab.banks.includes('mine')){ S.vocab.banks.push('mine'); changed = true; }
+  if(changed) save(false);
 }
 
 function blank(){
@@ -1119,163 +1215,10 @@ function renderCard(){
 /* ---------- 单词记忆：内置词库 + 记忆曲线 + 可视化 ---------- */
 /* 每条： [单词, 音标, 释义, 英文例句, 例句翻译] */
 const VOCAB_BANKS = {
-  tem8:{name:'专八核心', color:'#E5495E', desc:'英语专业八级高频词', words:[
-    ['abandon','/əˈbændən/','v. 放弃；抛弃','They had to abandon the plan due to lack of funds.','因资金不足，他们不得不放弃该计划。'],
-    ['aberrant','/æˈberənt/','adj. 异常的，反常的','aberrant behavior among the patients','病人中出现的反常行为'],
-    ['abolish','/əˈbɒlɪʃ/','v. 废除，废止','The government abolished the old tax last year.','政府去年废除了旧税。'],
-    ['abstemious','/əbˈstiːmiəs/','adj. 有节制的，节制的','He led an abstemious life in the countryside.','他在乡间过着节制的生活。'],
-    ['abstruse','/əbˈstruːs/','adj. 深奥的，难解的','an abstruse philosophical theory','一个深奥的哲学理论'],
-    ['accentuate','/əkˈsentʃueɪt/','v. 强调，突出','The lighting accentuated her features.','灯光突出了她的五官。'],
-    ['acquiesce','/ˌækwiˈes/','v. 默许，勉强同意','She acquiesced in his decision without a word.','她一言不发地默许了他的决定。'],
-    ['adamant','/ˈædəmənt/','adj. 坚决的，固执的','He was adamant about leaving that night.','那晚他坚持要离开。'],
-    ['adroit','/əˈdrɔɪt/','adj. 熟练的，灵巧的','an adroit negotiation with the union','与工会进行的一场熟练的谈判'],
-    ['aesthetic','/iːsˈθetɪk/','adj. 审美的，美学的','aesthetic value rather than practical use','审美价值而非实用价值'],
-    ['affluent','/ˈæfluənt/','adj. 富裕的','an affluent lifestyle in the suburbs','郊区的富裕生活方式'],
-    ['aggrandize','/əˈɡrændaɪz/','v. 夸大；增强','He aggrandized his own role in the project.','他夸大了自己在项目中的作用。'],
-    ['alacrity','/əˈlækrəti/','n. 敏捷，乐意','She accepted the invitation with alacrity.','她欣然接受了邀请。'],
-    ['alleviate','/əˈliːvieɪt/','v. 减轻，缓解','measures to alleviate poverty in rural areas','缓解农村贫困的措施'],
-    ['ambiguous','/æmˈbɪɡjuəs/','adj. 模棱两可的','an ambiguous answer to a direct question','对直接问题的模棱两可的回答'],
-    ['ambivalent','/æmˈbɪvələnt/','adj. 矛盾的，犹豫不决的','She felt ambivalent about the job offer.','她对这份工作邀约感到矛盾。'],
-    ['amenable','/əˈmiːnəbl/','adj. 顺从的；可接受的','He is amenable to reason and discussion.','他讲道理，愿意商量。'],
-    ['anachronism','/əˈnækrənɪzəm/','n. 时代错误，不合时宜的人或物','The play is full of deliberate anachronisms.','这出戏里满是刻意设计的时代错误。'],
-    ['analogous','/əˈnæləɡəs/','adj. 类似的','The process is analogous to photosynthesis.','这个过程类似于光合作用。'],
-    ['anomaly','/əˈnɒməli/','n. 异常，反常的事物','a statistical anomaly in the results','结果中一处统计异常'],
-    ['antipathy','/ænˈtɪpəθi/','n. 厌恶，反感','a strong antipathy to any kind of change','对任何改变的强烈反感'],
-    ['apathy','/ˈæpəθi/','n. 冷漠，无兴趣','growing political apathy among young voters','年轻选民中日益加剧的政治冷漠'],
-    ['arduous','/ˈɑːdjuəs/','adj. 艰巨的，费力的','an arduous journey across the mountains','穿越群山的艰苦旅程'],
-    ['articulate','/ɑːˈtɪkjuleɪt/','adj. 表达清晰的 v. 清晰表达','an articulate speaker at the debate','辩论会上表达清晰的演说者'],
-    ['aspire','/əˈspaɪə/','v. 渴望，追求','She aspires to become a university teacher.','她渴望成为大学老师。'],
-    ['assiduous','/əˈsɪdjuəs/','adj. 勤勉的，刻苦的','assiduous study over many years','多年勤勉的学习'],
-    ['astute','/əˈstjuːt/','adj. 机敏的，精明的','an astute observation about the market','对市场的敏锐观察'],
-    ['austerity','/ɔːˈsterəti/','n. 紧缩；朴素','years of economic austerity after the crisis','危机后数年的经济紧缩'],
-    ['autonomy','/ɔːˈtɒnəmi/','n. 自治，自主','individual autonomy in making choices','个人在选择上的自主权'],
-    ['banal','/bəˈnɑːl/','adj. 平庸的，陈腐的','a banal remark at the dinner table','餐桌上一句陈腐的话'],
-    ['benevolent','/bəˈnevələnt/','adj. 仁慈的，慈善的','a benevolent smile from the old professor','老教授慈祥的微笑'],
-    ['bolster','/ˈbəʊlstə/','v. 支持，增强','measures to bolster consumer confidence','增强消费者信心的措施'],
-    ['bombastic','/bɒmˈbæstɪk/','adj. 夸夸其谈的','bombastic rhetoric in the campaign','竞选中夸夸其谈的言辞'],
-    ['candid','/ˈkændɪd/','adj. 坦率的','a candid discussion about the problems','关于这些问题的坦率讨论'],
-    ['capricious','/kəˈprɪʃəs/','adj. 反复无常的','capricious weather in early spring','早春反复无常的天气'],
-    ['coalesce','/ˌkəʊəˈles/','v. 合并，联合','The two groups coalesced into one party.','两个团体合并成一个政党。'],
-    ['cogent','/ˈkəʊdʒənt/','adj. 有说服力的，条理清晰的','a cogent argument against the proposal','反对该提案的有力论证'],
-    ['complacent','/kəmˈpleɪsnt/','adj. 自满的','Do not be complacent about the results.','不要对这些结果自满。'],
-    ['conglomerate','/kənˈɡlɒmərət/','n. 集团，联合体','a large media conglomerate','一家大型媒体集团'],
-    ['confluence','/ˈkɒnfluəns/','n. 汇合，交融','the confluence of two great rivers','两条大河的交汇处'],
-    ['congruent','/ˈkɒŋɡruənt/','adj. 一致的，相符的','The theory is congruent with the facts.','该理论与事实相符。'],
-    ['contrite','/ˈkɒntraɪt/','adj. 悔悟的','a contrite apology for the delay','为延误诚恳道歉'],
-    ['corroborate','/kəˈrɒbəreɪt/','v. 证实，确证','The witness corroborated her account.','证人证实了她的说法。'],
-    ['credible','/ˈkredəbl/','adj. 可信的','a credible explanation for the failure','对失败的一个可信解释'],
-    ['culminate','/ˈkʌlmɪneɪt/','v. 达到高潮，最终导致','The long effort culminated in success.','长期的努力最终换来成功。'],
-    ['cursory','/ˈkɜːsəri/','adj. 粗略的，仓促的','a cursory glance at the report','匆匆看了一眼报告'],
-    ['debilitate','/dɪˈbɪlɪteɪt/','v. 削弱，使虚弱','The illness debilitated him for months.','疾病使他虚弱了数月。'],
-    ['deference','/ˈdefərəns/','n. 尊重，顺从','They treated the judge with deference.','他们恭敬地对待法官。'],
-    ['delineate','/dɪˈlɪnieɪt/','v. 描绘，勾勒','to delineate the outlines of a new policy','勾勒新政策的轮廓'],
-    ['denounce','/dɪˈnaʊns/','v. 谴责，告发','to denounce violence in all its forms','谴责一切形式的暴力']
-  ]},
-  gaokao:{name:'高考高频', color:'#EE6E9F', desc:'高考 3500 核心高频词', words:[
-    ['absorb','/əbˈsɔːb/','v. 吸收；使全神贯注','Plants absorb water through their roots.','植物通过根部吸收水分。'],
-    ['accomplish','/əˈkʌmplɪʃ/','v. 完成，实现','accomplish the goal set at the start','实现起初设定的目标'],
-    ['accumulate','/əˈkjuːmjuleɪt/','v. 积累','accumulate experience year by year','一年年积累经验'],
-    ['acknowledge','/əkˈnɒlɪdʒ/','v. 承认；致谢','He acknowledged his mistake in public.','他当众承认了自己的错误。'],
-    ['adapt','/əˈdæpt/','v. 适应；改编','adapt to the new environment quickly','快速适应新环境'],
-    ['adequate','/ˈædɪkwət/','adj. 足够的，充分的','adequate sleep before an exam','考前充足的睡眠'],
-    ['adjust','/əˈdʒʌst/','v. 调整，适应','adjust the schedule to suit everyone','调整日程以适合每个人'],
-    ['admire','/ədˈmaɪə/','v. 钦佩，欣赏','I admire her courage and patience.','我钦佩她的勇气和耐心。'],
-    ['adopt','/əˈdɒpt/','v. 采纳；收养','adopt a more effective learning method','采用一种更有效的学习方法'],
-    ['advocate','/ˈædvəkeɪt/','v. 提倡，主张','advocate environmental protection','提倡环境保护'],
-    ['affect','/əˈfekt/','v. 影响','The heavy rain affected the harvest.','大雨影响了收成。'],
-    ['afford','/əˈfɔːd/','v. 负担得起；提供','We cannot afford a new car this year.','今年我们买不起新车。'],
-    ['agenda','/əˈdʒendə/','n. 议程','an important item on the agenda','议程上的重要一项'],
-    ['aggressive','/əˈɡresɪv/','adj. 好斗的；积极进取的','an aggressive but careful strategy','进取而谨慎的策略'],
-    ['alternative','/ɔːlˈtɜːnətɪv/','n./adj. 替代（的）','an alternative solution to the problem','这个问题的替代方案'],
-    ['amazing','/əˈmeɪzɪŋ/','adj. 惊人的，了不起的','an amazing performance on stage','舞台上精彩的表现'],
-    ['ambitious','/æmˈbɪʃəs/','adj. 有雄心的','an ambitious but realistic plan','宏大但现实的计划'],
-    ['analyze','/ˈænəlaɪz/','v. 分析','analyze the data before drawing a conclusion','下结论前先分析数据'],
-    ['ancient','/ˈeɪnʃənt/','adj. 古代的','ancient Chinese civilization','中国古代文明'],
-    ['announce','/əˈnaʊns/','v. 宣布','announce the final result tomorrow','明天公布最终结果'],
-    ['annual','/ˈænjuəl/','adj. 每年的','an annual report on school spending','一份年度学校支出报告'],
-    ['anxiety','/æŋˈzaɪəti/','n. 焦虑，担忧','exam anxiety before the big day','大考前的焦虑'],
-    ['apparent','/əˈpærənt/','adj. 明显的；表面的','It is apparent that she worked hard.','显然她很用功。'],
-    ['appeal','/əˈpiːl/','v./n. 呼吁；吸引','appeal to the public for help','呼吁公众提供帮助'],
-    ['appreciate','/əˈpriːʃieɪt/','v. 欣赏；感激','I really appreciate your help.','非常感谢你的帮助。'],
-    ['approach','/əˈprəʊtʃ/','n./v. 方法；接近','a new approach to learning English','学习英语的一种新方法'],
-    ['appropriate','/əˈprəʊpriət/','adj. 合适的','appropriate behavior in class','课堂上得体的行为'],
-    ['approve','/əˈpruːv/','v. 批准；赞成','The plan was approved by the committee.','计划获得了委员会批准。'],
-    ['argue','/ˈɑːɡjuː/','v. 争论，主张','argue for a change in the rules','主张修改规则'],
-    ['arise','/əˈraɪz/','v. 出现，产生','New problems may arise tomorrow.','明天可能出现新问题。'],
-    ['arrange','/əˈreɪndʒ/','v. 安排','arrange a meeting with the teacher','安排与老师见面'],
-    ['ashamed','/əˈʃeɪmd/','adj. 羞愧的','feel ashamed of being late','为迟到感到羞愧'],
-    ['assess','/əˈses/','v. 评估','assess the risk before investing','投资前评估风险'],
-    ['assign','/əˈsaɪn/','v. 分配，布置','assign homework for the weekend','布置周末作业'],
-    ['assist','/əˈsɪst/','v. 协助','assist the teacher with the experiment','协助老师做实验'],
-    ['associate','/əˈsəʊsieɪt/','v. 联系，联想','associate the word with a picture','把这个词和一幅图联系起来'],
-    ['assume','/əˈsjuːm/','v. 假定，认为','assume responsibility for the mistake','承担错误的责任'],
-    ['assure','/əˈʃʊə/','v. 保证，使确信','I assure you the data is safe.','我向你保证数据安全。'],
-    ['astonish','/əˈstɒnɪʃ/','v. 使惊讶','The news astonished the whole class.','消息让全班震惊。'],
-    ['attempt','/əˈtempt/','n./v. 尝试','make another attempt at the problem','再尝试解决这道题'],
-    ['attitude','/ˈætɪtjuːd/','n. 态度','a positive attitude towards learning','积极的学习态度'],
-    ['attract','/əˈtrækt/','v. 吸引','attract attention from the audience','吸引听众的注意'],
-    ['available','/əˈveɪləbl/','adj. 可获得的，有空的','The reference book is available online.','这本参考书网上有售。'],
-    ['avoid','/əˈvɔɪd/','v. 避免','avoid making the same mistake again','避免再犯同样的错误'],
-    ['aware','/əˈweə/','adj. 意识到的','be aware of the importance of review','意识到复习的重要性'],
-    ['balance','/ˈbæləns/','n./v. 平衡','keep a balance between study and rest','保持学习与休息的平衡'],
-    ['barrier','/ˈbæriə/','n. 障碍','the language barrier in communication','交流中的语言障碍'],
-    ['behave','/bɪˈheɪv/','v. 表现，举止','behave properly in public','在公共场合举止得体'],
-    ['benefit','/ˈbenɪfɪt/','n./v. 益处；受益','benefit from regular exercise','从规律运动中受益'],
-    ['campaign','/kæmˈpeɪn/','n. 运动，战役','a campaign for equal rights for all','争取人人平等的运动']
-  ]},
-  edu:{name:'教育综合', color:'#C9A0D6', desc:'教育学 / 心理学核心术语', words:[
-    ['constructivism','/kənˈstrʌktɪvɪzəm/','n. 建构主义','Learning is an active process of construction.','学习是主动建构的过程。'],
-    ['scaffolding','/ˈskæfəldɪŋ/','n. 教学支架，脚手架','Teachers provide scaffolding for new tasks.','教师为新任务提供支架。'],
-    ['zone of proximal development','/zəʊn əv ˈprɒksɪml dɪˈveləpmənt/','n. 最近发展区','The ZPD is the gap between solo and assisted performance.','最近发展区是独立与协助完成之间的差距。'],
-    ['metacognition','/ˌmetəkɒɡˈnɪʃn/','n. 元认知','Metacognition means thinking about thinking.','元认知就是对思考的思考。'],
-    ['reinforcement','/ˌriːɪnˈfɔːsmənt/','n. 强化','Positive reinforcement increases desired behavior.','正强化会增加期望行为。'],
-    ['behaviorism','/bɪˈheɪvjərɪzəm/','n. 行为主义','Behaviorism focuses on observable behavior.','行为主义关注可观察的行为。'],
-    ['cognitivism','/ˈkɒɡnɪtɪvɪzəm/','n. 认知主义','Cognitivism studies how the mind processes information.','认知主义研究心智如何处理信息。'],
-    ['humanism','/ˈhjuːmənɪzəm/','n. 人本主义','Humanism emphasizes the development of the whole person.','人本主义强调完整人格的发展。'],
-    ['connectivism','/kəˈnektɪvɪzəm/','n. 联通主义','Connectivism sees learning as connecting specialized nodes.','联通主义把学习看作连接专门节点。'],
-    ['pedagogy','/ˈpedəɡɒdʒi/','n. 教学法，教育学','effective pedagogy in the primary classroom','小学课堂中有效的教学法'],
-    ['curriculum','/kəˈrɪkjələm/','n. 课程','the school curriculum and its goals','学校课程及其目标'],
-    ['instruction','/ɪnˈstrʌkʃn/','n. 教学，指导','classroom instruction and student practice','课堂教学与学生练习'],
-    ['formative assessment','/ˈfɔːmətɪv əˈsesmənt/','n. 形成性评价','Formative assessment happens during the learning process.','形成性评价发生在学习过程中。'],
-    ['summative assessment','/ˈsʌmətɪv əˈsesmənt/','n. 终结性评价','A final exam is a typical summative assessment.','期末考试是典型的终结性评价。'],
-    ['criterion-referenced','/kraɪˈtɪəriən ˈrefrənst/','adj. 标准参照的','criterion-referenced testing against fixed goals','对照固定目标的标准参照测验'],
-    ['norm-referenced','/nɔːm ˈrefrənst/','adj. 常模参照的','norm-referenced scoring ranks students','常模参照评分对学生排序'],
-    ['reliability','/rɪˌlaɪəˈbɪləti/','n. 信度','The test has high reliability across classes.','这份测验在各班都有很高信度。'],
-    ['validity','/vəˈlɪdəti/','n. 效度','content validity of the final paper','期末试卷的内容效度'],
-    ['motivation','/ˌməʊtɪˈveɪʃn/','n. 动机','intrinsic motivation comes from within','内在动机来自学生自身'],
-    ['self-efficacy','/ˌself ˈefɪkəsi/','n. 自我效能感','Self-efficacy affects how hard students try.','自我效能感影响学生努力的程度。'],
-    ['growth mindset','/ɡrəʊθ ˈmaɪndset/','n. 成长型思维','A growth mindset embraces challenges and errors.','成长型思维乐于迎接挑战与错误。'],
-    ['fixed mindset','/fɪkst ˈmaɪndset/','n. 固定型思维','A fixed mindset makes students fear failure.','固定型思维让学生害怕失败。'],
-    ['retrieval practice','/rɪˈtriːvl ˈpræktɪs/','n. 提取练习','Retrieval practice strengthens long-term memory.','提取练习能强化长时记忆。'],
-    ['spaced repetition','/speɪst ˌrepəˈtɪʃn/','n. 间隔重复','Spaced repetition beats last-minute cramming.','间隔重复优于临时抱佛脚。'],
-    ['interleaving','/ˈɪntəliːvɪŋ/','n. 交错练习','Interleaving mixes different kinds of problems.','交错练习混合不同类型的题目。'],
-    ['desirable difficulties','/dɪˈzaɪərəbl ˈdɪfɪkəltiz/','n. 合意困难','Desirable difficulties improve long-term learning.','合意困难能促进长期学习。'],
-    ['cognitive load','/ˈkɒɡnətɪv ləʊd/','n. 认知负荷','Reduce extraneous cognitive load in the design.','在设计中减少外在认知负荷。'],
-    ['working memory','/ˈwɜːkɪŋ ˈmeməri/','n. 工作记忆','Working memory has a limited capacity.','工作记忆的容量是有限的。'],
-    ['long-term memory','/ˌlɒŋ ˈtɜːm ˈmeməri/','n. 长时记忆','Rehearsal moves information into long-term memory.','复述把信息转入长时记忆。'],
-    ['transfer','/trænsˈfɜː/','n./v. 迁移','The transfer of learning to new situations','把所学迁移到新情境中'],
-    ['retention','/rɪˈtenʃn/','n. 保持，记忆保持','Retention declines sharply without review.','不复习，记忆保持会急剧下降。'],
-    ['comprehension','/ˌkɒmprɪˈhenʃn/','n. 理解','reading comprehension strategies','阅读理解策略'],
-    ['aptitude','/ˈæptɪtjuːd/','n. 天资，能力倾向','an aptitude test for prospective teachers','针对准教师的能力倾向测验'],
-    ['attainment','/əˈteɪnmənt/','n. 成就，习得','attainment targets for each school year','每学年的达成目标'],
-    ['differentiation','/ˌdɪfərenʃiˈeɪʃn/','n. 差异化教学','differentiated instruction for mixed classes','混合班级的差异化教学'],
-    ['inclusive education','/ɪnˈkluːsɪv ˌedʒuˈkeɪʃn/','n. 全纳教育','Inclusive education welcomes every learner.','全纳教育接纳每一位学习者。'],
-    ['lifelong learning','/ˌlaɪflɒŋ ˈlɜːnɪŋ/','n. 终身学习','Lifelong learning is a key goal of education.','终身学习是教育的关键目标。'],
-    ['educational equity','/ˌedʒuˈkeɪʃnl ˈekwəti/','n. 教育公平','Educational equity gives every child a chance.','教育公平给每个孩子机会。'],
-    ['socialization','/ˌsəʊʃəlaɪˈzeɪʃn/','n. 社会化','School is an important place of socialization.','学校是重要的社会化场所。'],
-    ['discipline','/ˈdɪsəplɪn/','n. 纪律；学科','academic disciplines in a university','大学里的各个学科'],
-    ['critical thinking','/ˈkrɪtɪkl ˈθɪŋkɪŋ/','n. 批判性思维','Critical thinking questions assumptions.','批判性思维质疑假设。'],
-    ['problem-based learning','/ˈprɒbləm beɪst ˈlɜːnɪŋ/','n. 基于问题的学习','PBL centers on real-world problems.','基于问题的学习以真实问题为中心。'],
-    ['cooperative learning','/kəʊˈɒpərətɪv ˈlɜːnɪŋ/','n. 合作学习','Cooperative learning also builds social skills.','合作学习同时培养社交技能。'],
-    ['teacher-centered','/ˈtiːtʃə ˈsentəd/','adj. 以教师为中心的','teacher-centered instruction in large classes','大班中教师中心的教学'],
-    ['student-centered','/ˈstjuːdnt ˈsentəd/','adj. 以学生为中心的','student-centered learning activities','以学生为中心的学习活动'],
-    ['learning objective','/ˈlɜːnɪŋ əbˈdʒektɪv/','n. 学习目标','Clear learning objectives guide teaching.','清晰的学习目标引导教学。'],
-    ['instructional design','/ɪnˈstrʌkʃnl dɪˈzaɪn/','n. 教学设计','Instructional design aligns goals and assessment.','教学设计让目标与评价一致。'],
-    ['feedback','/ˈfiːdbæk/','n. 反馈','Timely feedback helps students improve.','及时反馈帮助学生进步。'],
-    ['schema','/ˈskiːmə/','n. 图式','Prior schema helps learners absorb new ideas.','原有图式帮助学习者吸收新观念。'],
-    ['assimilation','/əˌsɪmɪˈleɪʃn/','n. 同化','Assimilation fits new information into existing schemas.','同化把新信息纳入已有图式。'],
-    ['accommodation','/əˌkɒməˈdeɪʃn/','n. 顺应','Accommodation changes existing schemas.','顺应改变已有图式。']
-  ]}
+  tem8:{name:'专八核心', color:'#E5495E', desc:'英语专业八级 · 可导入', words:[]},
+  gaokao:{name:'高考高频', color:'#EE6E9F', desc:'高考 3500 · 可导入', words:[]},
+  edu:{name:'教育综合', color:'#C9A0D6', desc:'教育学 / 心理学 · 可导入', words:[]},
+  mine:{name:'我的词库', color:'#8FB6C9', desc:'外部导入 / 在线加载的单词', words:[]}
 };
 
 const VOCAB_INTERVALS = [1, 2, 4, 7, 15, 30, 60];   // 第 0~6 阶段的复习间隔（天）
@@ -1284,21 +1227,17 @@ const VOCAB_STAGES = [
   {lab:'熟悉', color:'#E0AE6E'},   {lab:'掌握', color:'#9CC08E'}
 ];
 
-/* 把所有内置词库压平成一个数组，每个词有稳定 id；自定义词另存 */
-const VOCAB_ALL = (() => {
-  const out = [];
-  Object.keys(VOCAB_BANKS).forEach(b => {
-    VOCAB_BANKS[b].words.forEach((w, i) => out.push({
-      id: b + '_' + i, bank: b, word: w[0], ph: w[1], mean: w[2], ex: w[3], exCn: w[4]
-    }));
-  });
-  return out;
-})();
-const vocabById = id => VOCAB_ALL.find(w => w.id === id) || (S.vocab.custom || []).find(w => w.id === id) || null;
+/* 词源：内置词库已移除。单词来自三处——本地导入、手动添加、在线加载(仅内存) */
+const ONLINE = {words:[], status:{}};   // 在线词只驻留运行时内存，不写入 localStorage
+const vocabById = id => (S.vocab && S.vocab.imported || []).find(w => w.id === id)
+  || (S.vocab && S.vocab.custom || []).find(w => w.id === id)
+  || ONLINE.words.find(w => w.id === id) || null;
 
 function vocabPool(){
   const banks = (S.vocab.banks && S.vocab.banks.length) ? S.vocab.banks : Object.keys(VOCAB_BANKS);
-  return VOCAB_ALL.filter(w => banks.includes(w.bank)).concat(S.vocab.custom || []);
+  return (S.vocab.imported || []).filter(w => banks.includes(w.bank))
+    .concat(ONLINE.words.filter(w => banks.includes(w.bank)))
+    .concat(S.vocab.custom || []);
 }
 function vocabProg(id){
   return S.vocab.progress[id] || {box:-1, next:'', seen:0, ok:0, no:0, lastAt:''};
@@ -1407,6 +1346,329 @@ function vocabTrend(){
   </svg>`;
 }
 
+/* ---------- 板块标签页 ---------- */
+function setVocabTab(t){
+  const w = $('#pane-words'), c = $('#pane-cards');
+  if(!w || !c) return;
+  const cards = t === 'cards';
+  w.style.display = cards ? 'none' : 'block';
+  c.style.display = cards ? 'block' : 'none';
+  $$('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  S.ui = S.ui || {};
+  if(S.ui.vocabTab !== t){ S.ui.vocabTab = t; save(false); }
+  if(cards) renderCard(); else renderVocab();
+}
+
+/* ---------- 精选词库市场：经过验证的公开词库，一键导入为在线源 ---------- */
+const MARKET_BASE = 'https://cdn.jsdelivr.net/gh/KyleBing/english-vocabulary@master/';
+const MARKET_BANKS = [
+  {id:'gaokao3500', name:'高考核心 3500', desc:'高中/高考大纲核心词', n:6008,
+   file:'2%20%E9%AB%98%E4%B8%AD-%E4%B9%B1%E5%BA%8F.txt', color:'#EE6E9F'},
+  {id:'kaoyan', name:'考研核心词', desc:'考研英语大纲词汇（专八可先用此打基础）', n:9602,
+   file:'5%20%E8%80%83%E7%A0%94-%E4%B9%B1%E5%BA%8F.txt', color:'#E5495E'},
+  {id:'cet4', name:'四级核心词', desc:'大学英语四级高频词', n:7508,
+   file:'3%20%E5%9B%9B%E7%BA%A7-%E4%B9%B1%E5%BA%8F.txt', color:'#8FB6C9'},
+  {id:'cet6', name:'六级核心词', desc:'大学英语六级高频词', n:5651,
+   file:'4%20%E5%85%AD%E7%BA%A7-%E4%B9%B1%E5%BA%8F.txt', color:'#C9A0D6'},
+  {id:'toefl', name:'托福核心词', desc:'TOEFL 考试核心词汇', n:13477,
+   file:'6%20%E6%89%98%E7%A6%8F-%E4%B9%B1%E5%BA%8F.txt', color:'#E0AE6E'},
+  {id:'sat', name:'SAT 核心词', desc:'SAT 考试核心词汇', n:8887,
+   file:'7%20SAT-%E4%B9%B1%E5%BA%8F.txt', color:'#9CC08E'},
+  {id:'middle', name:'初中基础词', desc:'初中英语基础词汇', n:3223,
+   file:'1%20%E5%88%9D%E4%B8%AD-%E4%B9%B1%E5%BA%8F.txt', color:'#F7A8C3'}
+];
+function marketUrl(m){ return MARKET_BASE + m.file; }
+function renderMarket(){
+  const box = $('#marketGrid'); if(!box) return;
+  const srcs = S.vocab.sources || [];
+  box.innerHTML = MARKET_BANKS.map(m => {
+    const url = marketUrl(m);
+    const added = srcs.some(s => s.url === url);
+    return `<div class="bank-card" style="display:block;cursor:default">
+      <div class="row" style="gap:6px;align-items:center">
+        <span class="dot" style="background:${m.color}"></span>
+        <b class="grow">${esc(m.name)}</b>
+        <span class="small muted">${m.n} 词</span>
+      </div>
+      <div class="small muted mt" style="min-height:32px">${esc(m.desc)}</div>
+      <button class="btn btn-sm ${added?'':'btn-primary'} mt" data-act="marketImport" data-id="${m.id}" ${added?'disabled':''} style="width:100%">
+        ${added ? '已导入 · 可在下方刷新' : '一键导入'}</button>
+    </div>`;
+  }).join('');
+}
+async function marketImportFn(id){
+  const m = MARKET_BANKS.find(x => x.id === id);
+  if(!m) return;
+  S.vocab.sources = S.vocab.sources || [];
+  const url = marketUrl(m);
+  if(S.vocab.sources.some(s => s.url === url)){ alert('这个词库已导入过，请在下方列表刷新即可'); return; }
+  const bank = ($('#marketBank') && $('#marketBank').value) || 'mine';
+  const src = {id:'src_' + uid(), name:m.name, url, bank, enabled:true};
+  S.vocab.sources.push(src);
+  if(!S.vocab.banks.includes(bank)) S.vocab.banks.push(bank);
+  const tip = $('#marketTip');
+  if(tip) tip.textContent = `正在导入「${m.name}」到 ${VOCAB_BANKS[bank] ? VOCAB_BANKS[bank].name : '我的词库'}…`;
+  save();
+  renderOnlineSources(); renderMarket();
+  await loadOnlineSources(src.id);
+  if(tip) tip.textContent = `「${m.name}」已导入，可在下方在线词库列表刷新或删除。`;
+}
+
+/* ---------- 在线词库：从网址加载，只驻留内存，不占本地存储 ---------- */
+const DEMO_ONLINE_TEXT = [
+  'ephemeral | /ɪˈfemərəl/ | adj. 短暂的，转瞬即逝的',
+  'pragmatic | /præɡˈmætɪk/ | adj. 务实的',
+  'meticulous | /məˈtɪkjələs/ | adj. 一丝不苟的',
+  'resilient | /rɪˈzɪliənt/ | adj. 有韧性的，能复原的',
+  'ambiguous | /æmˈbɪɡjuəs/ | adj. 模棱两可的',
+  'coherent | /kəʊˈhɪərənt/ | adj. 连贯的，条理清楚的',
+  'inevitable | /ɪnˈevɪtəbl/ | adj. 不可避免的',
+  'nuance | /ˈnjuːɑːns/ | n. 细微差别',
+  'scrutiny | /ˈskruːtəni/ | n. 仔细审查',
+  'versatile | /ˈvɜːsətaɪl/ | adj. 多才多艺的',
+  'ubiquitous | /juːˈbɪkwɪtəs/ | adj. 无处不在的',
+  'tenacious | /təˈneɪʃəs/ | adj. 顽强的，坚韧的'
+].join('\n');
+
+function renderOnlineSources(){
+  const box = $('#onlineList'); if(!box) return;
+  const srcs = S.vocab.sources || [];
+  if(!srcs.length){
+    box.innerHTML = '<div class="small muted">还没有在线词库。粘贴一个网址添加，或点「体验示例词库」看看效果。</div>';
+    return;
+  }
+  box.innerHTML = srcs.map(s => {
+    const st = ONLINE.status[s.id] || {state:'idle', n:0, msg:''};
+    const dot = st.state === 'ok' ? '#4F7038' : st.state === 'err' ? '#E5495E' : '#A9A091';
+    const bank = VOCAB_BANKS[s.bank];
+    const label = st.state === 'ok' ? `已加载 ${st.n} 词 → ${bank ? bank.name : '我的词库'}`
+      : st.state === 'err' ? `加载失败：${esc(st.msg || '')}`
+      : st.state === 'loading' ? '正在加载…' : '已停用（不进入复习）';
+    const u = String(s.url);
+    const shortUrl = u.length > 58 ? u.slice(0, 58) + '…' : u;
+    return `<div class="row" style="gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap">
+      <span class="dot" style="background:${dot}"></span>
+      <span class="grow" style="min-width:200px"><b>${esc(s.name)}</b>
+        <div class="small muted">${label}</div>
+        <div class="small muted" style="font-size:11px;word-break:break-all">${esc(shortUrl)}</div></span>
+      <button class="btn btn-sm" data-act="refreshOnline" data-id="${esc(s.id)}">刷新</button>
+      <button class="btn btn-sm ${s.enabled !== false ? 'btn-primary' : ''}" data-act="toggleOnline" data-id="${esc(s.id)}">${s.enabled !== false ? '启用' : '停用'}</button>
+      <button class="btn btn-sm btn-danger" data-act="delOnline" data-id="${esc(s.id)}">删除</button>
+    </div>`;
+  }).join('');
+}
+
+async function loadOnlineSources(onlyId){
+  const all = S.vocab.sources || [];
+  const list = onlyId ? all.filter(s => s.id === onlyId)
+                      : all.filter(s => s.enabled !== false && s.url);
+  if(!list.length){ renderOnlineSources(); return; }
+  await Promise.all(list.map(async s => {
+    ONLINE.status[s.id] = {state:'loading', n:0, msg:''};
+    try{
+      let txt;
+      if(String(s.url).indexOf('demo:') === 0) txt = DEMO_ONLINE_TEXT;
+      else{
+        const r = await fetch(s.url, {cache:'no-store'});
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        txt = await r.text();
+      }
+      const arr = parseVocabText(txt);
+      if(!arr.length) throw new Error('没解析出单词，检查格式或跨域设置');
+      const prefix = 'on_' + hashId(s.id) + '_';
+      ONLINE.words = ONLINE.words.filter(w => w.id.indexOf(prefix) !== 0);
+      arr.forEach((w, i) => ONLINE.words.push({
+        id: prefix + i, bank: s.bank || 'mine',
+        word: w.word, ph: w.ph, mean: w.mean, ex: w.ex, exCn: ''
+      }));
+      ONLINE.status[s.id] = {state:'ok', n:arr.length, msg:''};
+    }catch(e){
+      ONLINE.status[s.id] = {state:'err', n:0, msg:String(e && e.message || e).slice(0, 70)};
+    }
+  }));
+  renderOnlineSources();
+  renderMarket();
+  const vw = $('#view-vocab');
+  if(vw && vw.style.display !== 'none') renderVocab();
+  renderDash();
+}
+
+function addOnlineSourceFn(){
+  const name = String($('#onName').value || '').trim();
+  const url = String($('#onUrl').value || '').trim();
+  const bank = $('#onBank').value || 'mine';
+  if(!url){ alert('请填写词库网址'); return; }
+  if(!/^https?:\/\//i.test(url) && url.indexOf('demo:') !== 0){ alert('网址需以 http:// 或 https:// 开头'); return; }
+  S.vocab.sources = S.vocab.sources || [];
+  const src = {id:'src_' + uid(), name:name || ('在线词库 ' + (S.vocab.sources.length + 1)), url, bank, enabled:true};
+  S.vocab.sources.push(src);
+  if(!S.vocab.banks.includes(bank)) S.vocab.banks.push(bank);
+  save();
+  $('#onName').value = ''; $('#onUrl').value = '';
+  renderOnlineSources();
+  loadOnlineSources(src.id);
+}
+
+function delOnlineSourceFn(id){
+  const src = (S.vocab.sources || []).find(x => x.id === id);
+  if(!src) return;
+  if(!confirm(`删除在线词库「${src.name}」？已学进度会保留，但词会从复习中移除。`)) return;
+  S.vocab.sources = S.vocab.sources.filter(x => x.id !== id);
+  const prefix = 'on_' + hashId(id) + '_';
+  ONLINE.words = ONLINE.words.filter(w => w.id.indexOf(prefix) !== 0);
+  delete ONLINE.status[id];
+  save(); renderOnlineSources(); renderVocab(); renderDash();
+}
+
+function toggleOnlineFn(id){
+  const src = (S.vocab.sources || []).find(x => x.id === id);
+  if(!src) return;
+  src.enabled = src.enabled === false;
+  save(); renderOnlineSources();
+  if(src.enabled){ loadOnlineSources(id); }
+  else{
+    const prefix = 'on_' + hashId(id) + '_';
+    ONLINE.words = ONLINE.words.filter(w => w.id.indexOf(prefix) !== 0);
+    renderVocab(); renderDash();
+  }
+}
+
+function demoOnlineFn(){
+  S.vocab.sources = S.vocab.sources || [];
+  if(S.vocab.sources.some(x => String(x.url).indexOf('demo:') === 0)){
+    alert('示例词库已添加过，可在列表里刷新或删除'); return;
+  }
+  const src = {id:'src_' + uid(), name:'示例在线词库', url:'demo:sample', bank:'mine', enabled:true};
+  S.vocab.sources.push(src);
+  if(!S.vocab.banks.includes('mine')) S.vocab.banks.push('mine');
+  save(); renderOnlineSources(); loadOnlineSources(src.id);
+}
+
+/* ---------- 外部词库导入 ---------- */
+let PENDING_IMPORT = [];
+function parseVocabText(text){
+  text = String(text == null ? '' : text).trim();
+  if(!text) return [];
+  /* JSON：数组或单个对象 */
+  if(text[0] === '[' || text[0] === '{'){
+    try{
+      const j = JSON.parse(text);
+      let arr = Array.isArray(j) ? j : null;
+      if(!arr && j && typeof j === 'object'){
+        const vals = Object.keys(j).map(k => j[k]);
+        arr = vals.some(v => Array.isArray(v))
+          ? vals.reduce((a, v) => a.concat(Array.isArray(v) ? v : []), [])
+          : [j];
+      }
+      return arr.map(x => {
+        if(Array.isArray(x)) return {
+          word:String(x[0]||'').trim(), ph:String(x[1]||'').trim(),
+          mean:String(x[2]||'').trim(), ex:String(x[3]||'').trim()
+        };
+        if(x && typeof x === 'object') return {
+          word:String(x.word||x.w||x.term||'').trim(), ph:String(x.ph||x.ipa||'').trim(),
+          mean:String(x.mean||x.m||x.def||x.definition||x.trans||'').trim(),
+          ex:String(x.ex||x.example||x.sentence||'').trim()
+        };
+        return null;
+      }).filter(w => w && w.word && w.mean);
+    }catch(e){ /* 不是 JSON，按纯文本继续 */ }
+  }
+  const rawLines = text.split(/\r?\n/);
+  const lines = [];
+  rawLines.forEach(raw => {
+    const l = raw.trim();
+    if(!l) return;
+    if(l[0] === '[' || l[0] === '{'){
+      try{
+        const j = JSON.parse(l);
+        const arr = Array.isArray(j) ? j : [j];
+        arr.forEach(x => {
+          if(Array.isArray(x) && x.length >= 2) lines.push([x[0],x[1]||'',x[2]||'',x[3]||''].join(' | '));
+          else if(x && typeof x === 'object') lines.push([x.word||x.w||x.term||'', x.ph||x.ipa||'', x.mean||x.m||x.def||'', x.ex||x.example||''].join(' | '));
+        });
+        return;
+      }catch(e){ /* 当作普通文本 */ }
+    }
+    lines.push(l);
+  });
+  return lines.map(line => {
+    line = line.trim();
+    if(!line || /^[#;]/.test(line)) return null;
+    let parts, ws = false;
+    if(line.indexOf('\t') >= 0) parts = line.split(/\t+/);
+    else if(/[|｜]/.test(line)) parts = line.split(/\s*[|｜]\s*/);
+    else if(/[,，]/.test(line)) parts = line.split(/\s*[,，]\s*/);
+    else { parts = line.split(/\s{2,}/); ws = true; }
+    parts = parts.filter(x => String(x).trim() !== '');
+    if(parts.length < 2) parts = line.split(/\s+/);
+    if(parts.length < 2) return null;
+    const word = parts[0].trim(), p1 = (parts[1]||'').trim();
+    let ph = '', mean = '', ex = '';
+    if(/^\//.test(p1) || /^\[/.test(p1)){
+      ph = p1; mean = (parts[2]||'').trim(); ex = parts.slice(3).join(' ').trim();
+    }else if(ws && parts.length > 2){
+      mean = parts.slice(1).join(' ').trim();
+    }else{
+      mean = p1; ex = parts.slice(2).join(' ').trim();
+    }
+    return word && mean ? {word, ph, mean, ex} : null;
+  }).filter(Boolean);
+}
+function previewImportFn(){
+  const list = parseVocabText($('#importWords').value);
+  PENDING_IMPORT = list;
+  const target = $('#importBank').value;
+  const bname = VOCAB_BANKS[target] ? VOCAB_BANKS[target].name : '我的词库';
+  $('#importPrev').innerHTML = list.length
+    ? `<div class="small" style="color:var(--accent);font-weight:600">解析到 ${list.length} 个词，准备追加到「${bname}」</div>
+       <div style="max-height:190px;overflow:auto;margin-top:6px">${list.slice(0,40).map(w =>
+         `<div class="row small" style="gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)">
+           <b style="width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(w.word)}</b>
+           <span class="muted grow">${esc(w.mean)}</span></div>`).join('')}
+       ${list.length > 40 ? `<div class="small muted">…… 其余 ${list.length-40} 个略</div>` : ''}</div>`
+    : '<div class="small muted">没解析出有效单词，检查一下上面的格式说明。</div>';
+}
+function doImportVocabFn(){
+  if(!PENDING_IMPORT.length){
+    previewImportFn();
+    if(!PENDING_IMPORT.length){ alert('没有可导入的词'); return; }
+  }
+  const target = $('#importBank').value;
+  const exist = new Set(vocabPool().filter(w => w.bank === target).map(w => String(w.word).toLowerCase()));
+  let added = 0, dup = 0;
+  PENDING_IMPORT.forEach(w => {
+    const key = w.word.toLowerCase();
+    if(exist.has(key)){ dup++; return; }
+    exist.add(key);
+    S.vocab.imported.push({id:'imp_' + uid(), bank:target, word:w.word, ph:w.ph, mean:w.mean, ex:w.ex, exCn:''});
+    added++;
+  });
+  if(added && !S.vocab.banks.includes(target)) S.vocab.banks.push(target);
+  save(); renderVocab(); renderDash();
+  $('#importWords').value = ''; PENDING_IMPORT = [];
+  $('#importPrev').innerHTML = `<div class="small" style="color:#4F7038">导入完成：新增 ${added} 词，跳过重复 ${dup} 词。</div>`;
+}
+function exportVocabBankFn(){
+  const target = $('#importBank').value;
+  const bname = VOCAB_BANKS[target] ? VOCAB_BANKS[target].name : '我的词库';
+  const words = vocabPool().filter(w => w.bank === target);
+  if(!words.length){ alert('这个词库还没有词'); return; }
+  const txt = words.map(w => [w.word, w.ph, w.mean, w.ex].filter(Boolean).join(' | ')).join('\n');
+  download(`词库_${bname}_${todayStr()}.txt`, txt, 'text/plain;charset=utf-8');
+}
+function clearImportedFn(){
+  const target = $('#importBank').value;
+  const list = S.vocab.imported || [];
+  const n = list.filter(w => w.bank === target).length;
+  if(!n){ alert('这个词库里没有本地导入的词（在线词与已学进度不受影响）'); return; }
+  const bname = VOCAB_BANKS[target] ? VOCAB_BANKS[target].name : '我的词库';
+  if(!confirm(`清空「${bname}」里 ${n} 个本地导入词？已学进度与在线词不受影响。`)) return;
+  S.vocab.imported = list.filter(w => w.bank !== target);
+  save(); renderVocab(); renderDash();
+  $('#importPrev').innerHTML = `<div class="small muted">已清空 ${n} 个导入词。</div>`;
+}
+
 const VR = {active:false, queue:[], i:0, show:false, dueCount:0, ok:0, half:0, no:0};
 function renderVocabReview(){
   const box = $('#vocabReview');
@@ -1452,6 +1714,7 @@ function renderVocabReview(){
 }
 
 function renderVocab(){
+  ensureVocabFields();
   pruneVocabHistory();
   const t = todayStr();
   const rec = todayRecommend();
@@ -1509,10 +1772,13 @@ function renderVocab(){
   $('#vocabBanks').innerHTML = `<div class="grid3">` + Object.keys(VOCAB_BANKS).map(b => {
     const on = S.vocab.banks.includes(b);
     const v = VOCAB_BANKS[b];
+    const cnt = (S.vocab.imported||[]).filter(w=>w.bank===b).length
+      + ONLINE.words.filter(w=>w.bank===b).length
+      + (S.vocab.custom||[]).filter(w=>w.bank===b).length;
     return `<div class="bank-card ${on?'on':''}" data-act="toggleBank" data-b="${b}" role="button" tabindex="0">
       <span class="ck ${on?'on':''}"></span>
       <span class="dot" style="background:${v.color}"></span>
-      <span class="grow"><b>${v.name}</b><div class="small muted">${v.desc} · ${v.words.length} 词</div></span>
+      <span class="grow"><b>${v.name}</b><div class="small muted">${v.desc} · ${cnt} 词</div></span>
     </div>`;
   }).join('') + `</div>
   <div class="form mt">
@@ -1710,7 +1976,7 @@ const ACT = {
   },
   startReview(){
     const q = dueCards();
-    switchView('card');
+    switchView('vocab'); setVocabTab('cards');
     if(!q.length){ alert('今天没有到期的卡片，明天再来～'); return; }
     R.active = true; R.queue = q; R.i = 0; R.showBack = false;
     renderReview();
@@ -1729,7 +1995,7 @@ const ACT = {
   /* ---- 单词记忆 ---- */
   vocabStart(){
     const rec = todayRecommend();
-    switchView('vocab');
+    switchView('vocab'); setVocabTab('words');
     if(!rec.due.length && !rec.fresh.length){
       VR.active = false; renderVocabReview();
       alert('今天没有到期复习，也没有推荐新词，明天再来～'); return;
@@ -1739,6 +2005,17 @@ const ACT = {
     VR.ok = 0; VR.half = 0; VR.no = 0;
     renderVocabReview();
   },
+  vocabTab(el){ setVocabTab(el.dataset.t); },
+  marketImport(el){ marketImportFn(el.dataset.id); },
+  addOnlineSource(){ addOnlineSourceFn(); },
+  refreshOnline(el){ loadOnlineSources(el.dataset.id || null); },
+  toggleOnline(el){ toggleOnlineFn(el.dataset.id); },
+  delOnline(el){ delOnlineSourceFn(el.dataset.id); },
+  demoOnline(){ demoOnlineFn(); },
+  previewImport(){ previewImportFn(); },
+  doImportVocab(){ doImportVocabFn(); },
+  exportVocabBank(){ exportVocabBankFn(); },
+  clearImported(){ clearImportedFn(); },
   vocabFlip(){ VR.show = true; renderVocabReview(); },
   vocabGrade(el){
     const w = VR.queue[VR.i]; if(!w) return;
@@ -2140,7 +2417,7 @@ document.addEventListener('change', e => {
 function switchView(name){
   $$('.view').forEach(s=>s.classList.toggle('on', s.id === 'view-'+name));
   $$('.nav-i').forEach(b=>b.classList.toggle('on', b.dataset.v === name));
-  $('#pageTitle').textContent = {dash:'概览', todo:'待办清单', expense:'消费记账', habit:'习惯打卡', card:'学习闪卡', vocab:'单词记忆', setting:'备份与设置'}[name] || '';
+  $('#pageTitle').textContent = {dash:'概览', todo:'待办清单', expense:'消费记账', habit:'习惯打卡', vocab:'单词 · 闪卡', setting:'备份与设置'}[name] || '';
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -2345,8 +2622,27 @@ function demoData(){
   ];
   // 单词记忆：让近两周有一批学习记录，覆盖各个记忆阶段
   d.vocab.goal = 20;
-  VOCAB_ALL.slice(0, 42).forEach((w, i) => {
-    if(i >= 32) return;
+  // 单词记忆：造一批「本地导入」的演示词，并写入学习进度（不再是固定内置词库）
+  const demoBank = [
+    ['alacrity','/əˈlækrəti/','n. 敏捷，乐意'],['benevolent','/bəˈnevələnt/','adj. 仁慈的'],
+    ['candid','/ˈkændɪd/','adj. 坦率的'],['deduce','/dɪˈdjuːs/','v. 推断'],
+    ['eloquent','/ˈeləkwənt/','adj. 雄辩的'],['facilitate','/fəˈsɪlɪteɪt/','v. 促进'],
+    ['genuine','/ˈdʒenjuɪn/','adj. 真实的'],['hierarchy','/ˈhaɪərɑːki/','n. 等级制度'],
+    ['inevitable','/ɪnˈevɪtəbl/','adj. 不可避免的'],['juxtapose','/ˌdʒʌkstəˈpəʊz/','v. 并置'],
+    ['kindle','/ˈkɪndl/','v. 点燃，激起'],['lucrative','/ˈluːkrətɪv/','adj. 有利可图的'],
+    ['meticulous','/məˈtɪkjələs/','adj. 一丝不苟的'],['nuance','/ˈnjuːɑːns/','n. 细微差别'],
+    ['obsolete','/ˈɒbsəliːt/','adj. 过时的'],['pragmatic','/præɡˈmætɪk/','adj. 务实的'],
+    ['quintessential','/ˌkwɪntɪˈsenʃl/','adj. 典型的'],['resilient','/rɪˈzɪliənt/','adj. 有韧性的'],
+    ['scrutiny','/ˈskruːtəni/','n. 仔细审查'],['tenacious','/təˈneɪʃəs/','adj. 顽强的'],
+    ['ubiquitous','/juːˈbɪkwɪtəs/','adj. 无处不在的'],['versatile','/ˈvɜːsətaɪl/','adj. 多才多艺的'],
+    ['wholesome','/ˈhəʊlsəm/','adj. 有益健康的'],['zealous','/ˈzeləs/','adj. 热情的'],
+    ['ambiguous','/æmˈbɪɡjuəs/','adj. 模棱两可的'],['coherent','/kəʊˈhɪərənt/','adj. 连贯的'],
+    ['diligent','/ˈdɪlɪdʒənt/','adj. 勤奋的'],['empirical','/ɪmˈpɪrɪkl/','adj. 经验的'],
+    ['fundamental','/ˌfʌndəˈmentl/','adj. 基本的'],['gradual','/ˈɡrædʒuəl/','adj. 逐渐的'],
+    ['hypothesis','/haɪˈpɒθəsɪs/','n. 假设'],['implicit','/ɪmˈplɪsɪt/','adj. 隐含的']
+  ];
+  demoBank.forEach((w,i)=> d.vocab.imported.push({id:'imp_demo_'+i, bank:'tem8', word:w[0], ph:w[1], mean:w[2], ex:'', exCn:''}));
+  d.vocab.imported.filter(w => w.id.indexOf('imp_demo_') === 0).forEach((w, i) => {
     const box = i % 7;
     const back = Math.floor(Math.random()*8);
     d.vocab.progress[w.id] = {
@@ -2402,7 +2698,12 @@ function init(){
   paintMascots();
   $('#expDate').value = todayStr();
   if(!$('#todoDue').value) $('#todoDue').value = todayStr();
+  ensureVocabFields();
   renderAll();
+  renderMarket();
+  renderOnlineSources();
+  loadOnlineSources();
+  setVocabTab((S.ui && S.ui.vocabTab) || 'words');
 
   // 回车快速提交：在哪个输入框按回车，就等于点了对应的按钮
   const ENTER = {'todoTitle':'addTodo', 'expAmount':'addExp', 'expNote':'addExp',
