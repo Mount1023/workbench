@@ -100,6 +100,7 @@ body[data-theme="candy"] #view-expense { --accent:#E88B3C; --accent-2:#C96E24; }
 body[data-theme="candy"] #view-exam    { --accent:#2E86C1; --accent-2:#1B6396; }
 body[data-theme="candy"] #view-vocab   { --accent:#9B72CF; --accent-2:#7A50B0; }
 body[data-theme="candy"] #view-setting { --accent:#5AA9C9; --accent-2:#3985A6; }
+body[data-theme="candy"] #view-mistake { --accent:#E2695B; --accent-2:#B84C40; }
 
 /* ==========================================================
    主题选择器
@@ -322,6 +323,15 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   color:var(--text-2);cursor:pointer;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px}
 .tabbar button:hover{color:var(--text)}
 .tabbar button.on{color:var(--text);font-weight:600;border-bottom-color:var(--accent)}
+
+/* 错题本 */
+.mis-q{white-space:pre-wrap;line-height:1.8;font-size:13.5px}
+.mis-ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px}
+.mis-box{background:var(--surface-2);border-radius:9px;padding:8px 11px;font-size:12.5px;line-height:1.7;white-space:pre-wrap}
+.mis-box.wrong{border-left:3px solid var(--danger)}
+.mis-box.right{border-left:3px solid #3FA46A}
+.mis-analysis{background:var(--surface-2);border-radius:9px;padding:9px 12px;margin-top:9px;font-size:12.5px;line-height:1.8;white-space:pre-wrap}
+@media(max-width:640px){.mis-ans{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -342,6 +352,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <button class="nav-i" data-act="nav" data-v="todo"><span data-mascot="hachi" data-size="22"></span>待办清单</button>
       <button class="nav-i" data-act="nav" data-v="expense"><span data-mascot="kuri" data-size="22"></span>消费记账</button>
       <button class="nav-i" data-act="nav" data-v="exam"><span data-mascot="usagi" data-size="22"></span>教师编考试</button>
+      <button class="nav-i" data-act="nav" data-v="mistake"><span data-mascot="hachi" data-size="22"></span>错题本</button>
       <button class="nav-i" data-act="nav" data-v="vocab"><span data-mascot="usagi" data-size="22"></span>单词 · 闪卡</button>
       <button class="nav-i" data-act="nav" data-v="setting"><span data-mascot="kuri" data-size="22"></span>备份与设置</button>
     </nav>
@@ -528,6 +539,39 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       </div>
     </section>
 
+    <!-- ==================== 错题本 ==================== -->
+    <section class="view" id="view-mistake">
+      <div class="card" id="misHero"></div>
+
+      <div class="grid4 mt" id="misMetrics"></div>
+
+      <div class="card mt">
+        <div class="card-t">收录错题<span class="tail">题干 / 我的答案 / 正确答案 / 解析</span></div>
+        <div class="form">
+          <input type="text" id="misSubject" list="misSubList" placeholder="科目 / 分类（自己写，如 教育综合）" style="width:230px" maxlength="20">
+          <datalist id="misSubList"></datalist>
+          <input type="text" id="misSource" placeholder="来源：2024 江苏教综真题 / 模拟卷三" style="width:260px" maxlength="60">
+          <input type="date" id="misDate" style="width:150px">
+        </div>
+        <textarea id="misQuestion" class="mt" rows="3" placeholder="题干：把整道题粘进来，或写清楚知识点问题"></textarea>
+        <div class="grid2 mt">
+          <textarea id="misMy" rows="2" placeholder="我的答案 / 错因（选填）"></textarea>
+          <textarea id="misAnswer" rows="2" placeholder="正确答案"></textarea>
+        </div>
+        <textarea id="misAnalysis" class="mt" rows="3" placeholder="解析 / 涉及的知识点 / 下次怎么避免"></textarea>
+        <div class="row mt">
+          <button class="btn btn-primary" data-act="addMistake">收录这道错题</button>
+          <span class="small muted">收录后可筛选、标记已掌握，也会计入备份与统计</span>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <div class="card-t">错题列表<span class="tail">按科目筛选 · 可随时补写解析</span></div>
+        <div class="row" id="misFilters" style="gap:6px"></div>
+        <div class="mt" id="mistakeList"></div>
+      </div>
+    </section>
+
     <!-- ==================== 单词 · 闪卡 ==================== -->
     <section class="view" id="view-vocab">
       <div class="tabbar">
@@ -557,92 +601,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         <div class="card mt">
           <div class="card-t">词库与目标<span class="tail">勾选的词库才会进入每日推荐</span></div>
           <div id="vocabBanks"></div>
-        </div>
-
-        <div class="card mt">
-          <div class="card-t">精选词库市场<span class="tail">点一下即可导入 · 词不占本地存储</span></div>
-          <div class="row" style="flex-wrap:wrap">
-            <span class="small muted">一键导入到</span>
-            <select id="marketBank" style="width:150px">
-              <option value="mine">我的词库</option>
-              <option value="gaokao">高考高频</option>
-              <option value="tem8">专八核心</option>
-              <option value="edu">教育综合</option>
-            </select>
-            <span class="small muted" id="marketTip">选择归入的词库后，点下方词库的「一键导入」即可</span>
-          </div>
-          <div class="small muted mt" style="line-height:1.8">
-            以下为公开开源词库（来源 <b>KyleBing/english-vocabulary</b>，含中文释义），导入后自动在线加载、可随时刷新，<b>单词只留在运行内存，不写入浏览器存储</b>。
-            专八备考可先用「考研核心 / 六级核心」打基础；教育综合属专业术语，请用下方自定义网址或本地导入补充。
-          </div>
-          <div id="marketGrid" class="grid3 mt"></div>
-        </div>
-
-        <div class="card mt">
-          <div class="card-t">在线词库<span class="tail">从网址实时加载 · 词不占本地存储</span></div>
-          <div class="form">
-            <input type="text" id="onName" placeholder="词库名称（选填）" style="width:170px">
-            <input type="text" id="onUrl" class="grow" placeholder="词库网址：raw.githubusercontent.com / Gist Raw / 任意可跨域的 JSON 或文本">
-            <select id="onBank" style="width:142px">
-              <option value="mine">归入：我的词库</option>
-              <option value="tem8">归入：专八核心</option>
-              <option value="gaokao">归入：高考高频</option>
-              <option value="edu">归入：教育综合</option>
-            </select>
-            <button class="btn btn-sm btn-primary" data-act="addOnlineSource">添加词库源</button>
-          </div>
-          <div class="small muted mt" style="line-height:1.9">
-            词库文件支持 <code>[["word","/ipa/","释义","例句"]]</code>、<code>[{"word":"...","mean":"..."}]</code>，也支持每行 <code>word | 释义</code>。<br>
-            推荐把词表存成 GitHub Gist，点「Raw」复制网址粘到上面。每次打开页面会自动重新拉取；<b>本地只保存网址，单词本身留在本次运行内存里，不写入浏览器存储</b>。若提示跨域失败，请改用 raw.githubusercontent.com 或 gist.githubusercontent.com 这类允许跨域的地址。
-          </div>
-          <div class="row mt">
-            <button class="btn btn-sm" data-act="refreshOnline">全部刷新</button>
-            <button class="btn btn-sm" data-act="demoOnline">体验示例词库</button>
-          </div>
-          <div id="onlineList" class="mt"></div>
-        </div>
-
-        <div class="card mt">
-          <div class="card-t">本地导入词库<span class="tail">粘贴文本导入 · 存入本机浏览器</span></div>
-          <div class="row">
-            <select id="importBank" style="width:200px">
-              <option value="tem8">追加到：专八核心</option>
-              <option value="gaokao">追加到：高考高频</option>
-              <option value="edu">追加到：教育综合</option>
-              <option value="mine">追加到：我的词库（独立）</option>
-            </select>
-            <button class="btn btn-sm" data-act="previewImport">解析预览</button>
-            <button class="btn btn-sm btn-primary" data-act="doImportVocab">确认导入</button>
-            <button class="btn btn-sm" data-act="exportVocabBank">导出该词库</button>
-            <button class="btn btn-sm btn-danger" data-act="clearImported">清空此库导入词</button>
-          </div>
-          <div class="small muted mt" style="line-height:1.9">
-            每行一个词，格式自动识别（中英文标点均可）：<br>
-            <code>abandon | /əˈbændən/ | v. 放弃 | They abandoned the plan.</code><br>
-            <code>abandon　v. 放弃</code>（Tab 或连续空格分隔）或 <code>abandon,放弃</code><br>
-            也可直接粘贴 JSON：<code>[["word","/ipa/","释义","例句"]]</code> 或 <code>[{"word":"...","mean":"..."}]</code>
-          </div>
-          <textarea id="importWords" class="mt" rows="5" placeholder="把别处的词库粘贴到这里……"></textarea>
-          <div class="small mt" id="importPrev"></div>
-          <div class="small muted mt">导入的词存在本机浏览器里（计入 localStorage 用量）；同一词库里重复的词会自动跳过。</div>
-        </div>
-
-        <div class="card mt">
-          <div class="card-t">添加自己的单词<span class="tail">例句可不填</span></div>
-          <div class="form">
-            <input type="text" id="vwWord" placeholder="单词 / 词组" style="width:170px" maxlength="60">
-            <input type="text" id="vwPh" placeholder="音标" style="width:120px" maxlength="40">
-            <input type="text" id="vwMean" class="grow" placeholder="释义：n. 温和；缓和" maxlength="160">
-            <input type="text" id="vwEx" placeholder="例句（选填）" style="width:210px" maxlength="180">
-            <button class="btn btn-primary" data-act="addCustomWord">加入单词本</button>
-          </div>
-        </div>
-
-        <div class="card mt">
-          <div class="card-t">自建词库<span class="tail">每天的生词记到一起，自动进入复习</span></div>
-          <div class="form">
-            <input type="text" id="newBankName" class="grow" placeholder="新词库名称，如：教育综合·每日生词" maxlength="30">
-            <button class="btn btn-primary" data-act="addCustomBank">新建词库</button>
+          <div class="form mt">
+            <input type="text" id="newBankName" class="grow" placeholder="新建自己的词库，如：教育心理学" maxlength="30">
+            <button class="btn btn-sm btn-primary" data-act="addCustomBank">添加词库</button>
           </div>
           <div class="row mt" style="flex-wrap:wrap;gap:8px" id="customBanks"></div>
           <div class="form mt">
@@ -650,8 +611,74 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
             <input type="text" id="dailyWord" class="grow" placeholder="今天遇到的生词（回车或点记录）" maxlength="80">
             <button class="btn btn-sm btn-primary" data-act="addDailyWord">记生词</button>
           </div>
-          <div class="small muted mt" style="line-height:1.8">记下来的生词会按<b>日期</b>归到所选词库，并自动进入记忆曲线复习。中文释义会尝试自动补全，也可稍后在单词本里编辑。</div>
+          <div class="small muted mt" style="line-height:1.8">记下来的生词会按<b>日期</b>归到所选词库，并自动进入记忆曲线复习。中文释义会尝试自动补全，也可在「单词本」里重置。</div>
           <div class="mt" id="dailyGroups"></div>
+          <div class="form mt" style="border-top:1px solid var(--line);padding-top:10px">
+            <span class="small muted">每天推荐新词</span>
+            <input type="number" id="vocabGoal" value="20" min="1" max="200" style="width:88px">
+            <span class="small muted">个</span>
+            <button class="btn btn-sm btn-primary" data-act="setVocabGoal">保存目标</button>
+            <span class="small muted">取消勾选不会删除已学进度；记下的生词始终参与复习。</span>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-t">精选词库市场<span class="tail">一键导入 · 随时刷新/移除 · 词不占本地存储</span></div>
+          <div class="row" style="flex-wrap:wrap">
+            <span class="small muted">一键导入到</span>
+            <select id="marketBank" style="width:200px">
+              <option value="mine">我的词库</option>
+            </select>
+            <span class="small muted" id="marketTip">选择归入的词库后，点下方词库的「一键导入」即可</span>
+          </div>
+          <div class="small muted mt" style="line-height:1.8">
+            以下为公开开源词库（来源 <b>KyleBing/english-vocabulary</b>，含中文释义），导入后自动在线加载、可在卡片里刷新或移除，<b>单词只留在运行内存，不写入浏览器存储</b>。
+            备考专八可直接导入「专八词汇 · 如鱼得水」；专业术语类词表请用下方的「本地导入词库」上传 TXT 补充。
+          </div>
+          <div id="marketGrid" class="grid3 mt"></div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-t">本地导入词库<span class="tail">上传 TXT 自动识别中英文 · 存入本机浏览器</span></div>
+          <div class="row">
+            <select id="importBank" style="width:200px">
+              <option value="mine">追加到：我的词库</option>
+            </select>
+            <input type="file" id="wordFile" accept=".txt,text/plain" hidden>
+            <button class="btn btn-sm btn-primary" data-act="pickWordFile">上传 TXT 自动识别</button>
+            <button class="btn btn-sm" data-act="enrichWords">联网补全中文</button>
+            <button class="btn btn-sm" data-act="previewImport">解析预览</button>
+            <button class="btn btn-sm btn-primary" data-act="doImportVocab">确认导入</button>
+            <button class="btn btn-sm" data-act="exportVocabBank">导出该词库</button>
+            <button class="btn btn-sm btn-danger" data-act="clearImported">清空此库导入词</button>
+          </div>
+          <div class="small muted mt" style="line-height:1.9">
+            上传一个每行一个单词的 TXT，系统会<b>自动识别</b>格式并整理成单词本（含中英文）：<br>
+            · 若文件已带中文（如 <code>abandon　v. 放弃</code> 或 <code>abandon | 放弃</code>），直接结构化；<br>
+            · 若只有英文（如 <code>abandon</code>），点「联网补全中文」自动查音标/释义/例句；<br>
+            · 也支持 JSON（<code>[["word","/ipa/","释义","例句"]]</code>）与逗号 / Tab / 连续空格分隔。<br>
+            识别结果会填到下方文本框，确认无误后「解析预览」→「确认导入」。
+          </div>
+          <div class="small mt" id="enrichStatus"></div>
+          <textarea id="importWords" class="mt" rows="6" placeholder="上传 TXT 后自动填入；也可手动粘贴词表……"></textarea>
+          <div class="small mt" id="importPrev"></div>
+          <div class="small muted mt">导入的词存在本机浏览器里（计入 localStorage 用量）；同一词库里重复的词会自动跳过。</div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-t">查词助手<span class="tail">输入英文或中文 · 多来源聚合释义与例句</span></div>
+          <div class="form">
+            <input type="text" id="dictQuery" class="grow" placeholder="输入英文单词（如 resilient）或中文（如 坚韧）" maxlength="80">
+            <button class="btn btn-sm btn-primary" data-act="dictSearch">查词</button>
+            <button class="btn btn-sm" data-act="dictAdd">加入我的词库</button>
+          </div>
+          <div class="small muted mt" style="line-height:1.9">
+            自动识别中英文：<b>英文→完整中英释义</b>，<b>中文→对应英文</b>。结果按来源分区标注：
+            本机词库、Free Dictionary（多词性英英释义 + 音标 + 例句）、Wiktionary（补充释义与例句）、
+            Datamuse（词组搭配 / 同义 / 反义）、Google Translate（中文释义，机器翻译）。
+            <br><span style="color:var(--muted)">说明：牛津 / 剑桥 / 柯林斯属商业版权词典，没有免费公开接口，无法直接调用；此处用公开可跨域的数据源聚合，并逐条标明出处。</span>
+          </div>
+          <div class="mt" id="dictResult"></div>
         </div>
 
         <div class="card mt">
@@ -794,11 +821,13 @@ function blankVocab(){
     imported:[],              // 从外部粘贴导入的单词（存本机）
     sources:[],               // 在线词库源配置：只存网址，词本身不落地
     history:{},               // 日期 -> {done, ok, half, no}，用于趋势图
-    banks:['tem8','gaokao','edu','mine'],
+    banks:['mine'],
     goal:20,                  // 每日推荐新词数
     filter:'all',
     customBanks:[],           // 自建词库 [{id,name,color}]
-    daily:[]                  // 每日生词 [{id,bank,word,ph,mean,ex,date}]
+    daily:[],                 // 每日生词 [{id,bank,word,ph,mean,ex,date}]
+    hidden:[],                // 手动删掉的在线词 id
+    listLimit:200             // 单词本一次显示多少条
   };
 }
 
@@ -813,13 +842,18 @@ function ensureVocabFields(){
   if(Array.isArray(S.vocab.banks) && !S.vocab.banks.includes('mine')){ S.vocab.banks.push('mine'); changed = true; }
   if(!Array.isArray(S.vocab.customBanks)){ S.vocab.customBanks = []; changed = true; }
   if(!Array.isArray(S.vocab.daily)){ S.vocab.daily = []; changed = true; }
+  /* 把老版内置分类库的词统一迁入「我的词库」，界面不再细分 */
+  const OLD = ['tem8','gaokao','edu'];
+  (S.vocab.imported||[]).forEach(w=>{ if(OLD.indexOf(w.bank)>=0){ w.bank='mine'; changed=true; } });
+  (S.vocab.daily||[]).forEach(w=>{ if(OLD.indexOf(w.bank)>=0){ w.bank='mine'; changed=true; } });
+  (S.vocab.banks||[]).slice().forEach(b=>{ if(OLD.indexOf(b)>=0){ S.vocab.banks.splice(S.vocab.banks.indexOf(b),1); changed=true; } });
   if(changed) save(false);
 }
 
 function blank(){
   return {
     version:1,
-    todos:[], expenses:[], exams:[], cards:[],
+    todos:[], expenses:[], exams:[], cards:[], mistakes:[],
     cats: JSON.parse(JSON.stringify(DEF_CATS)),
     vocab: blankVocab(),                                                   // 单词记忆：进度 / 词库 / 统计
     sync:{ code:'', at:'', backend:'gist', token:'', tokenBad:false, tokenCheckedAt:0, auto:true },  // 云端同步码与最近一次同步时间
@@ -1329,6 +1363,101 @@ function examLine(pts){
 function isNum(x){ return x!=='' && x!=null && x!==undefined && !isNaN(Number(x)); }
 function daysBetween(a,b){ const A=new Date(a+'T00:00:00'),B=new Date(b+'T00:00:00'); return Math.round((B-A)/86400000); }
 
+/* ---------- 错题本 ---------- */
+/* 科目不再预设：用户写什么就是什么，颜色按名字散列，任意分类都能分得开 */
+const MIS_PALETTE = ['#9B72CF','#2E86C1','#E8A33D','#3FA46A','#E88B3C','#E2695B','#5AA9C9','#8E6CD0','#C9A66B'];
+function misColor(s){
+  const k = String(s||'').trim();
+  if(!k) return '#7781A2';
+  let h = 0;
+  for(let i=0;i<k.length;i++) h = (h*31 + k.charCodeAt(i)) >>> 0;
+  return MIS_PALETTE[h % MIS_PALETTE.length];
+}
+function misSubjects(){
+  const out = [];
+  (S.mistakes||[]).forEach(x=>{
+    const k = String(x.subject||'').trim();
+    if(k && out.indexOf(k) < 0) out.push(k);
+  });
+  return out;
+}
+function renderMisSubjectList(){
+  const dl = $('#misSubList'); if(!dl) return;
+  dl.innerHTML = misSubjects().map(k=>`<option value="${esc(k)}"></option>`).join('');
+}
+
+function renderMistake(){
+  renderMisSubjectList();
+  const all = S.mistakes || [];
+  const cur = (S.ui && S.ui.misFilter) || 'all';
+  const pending = all.filter(x=>!x.mastered).length;
+  const mastered = all.filter(x=>x.mastered).length;
+  const pct = all.length ? Math.round(mastered / all.length * 100) : 0;
+  const recent = all.slice().sort((a,b)=>String(b.createdAt||b.date||'').localeCompare(String(a.createdAt||a.date||'')))[0];
+
+  /* 顶部横幅 */
+  $('#misHero').innerHTML = all.length ? `
+    <div class="row" style="gap:24px;flex-wrap:wrap;align-items:flex-end">
+      <div><div class="small muted">错题总数</div><div style="font-size:27px;font-weight:700;line-height:1.1">${all.length}</div></div>
+      <div><div class="small muted">待攻克</div><div style="font-size:27px;font-weight:700;line-height:1.1;color:var(--danger)">${pending}</div></div>
+      <div><div class="small muted">已掌握</div><div style="font-size:27px;font-weight:700;line-height:1.1;color:#3FA46A">${mastered}</div></div>
+      <div class="grow" style="min-width:190px">
+        <div class="row small muted" style="justify-content:space-between"><span>掌握进度</span><span>${pct}%</span></div>
+        <div class="bar mt"><i style="width:${pct}%;background:#3FA46A"></i></div>
+        <div class="small muted mt">最近收录：${esc(String((recent&&recent.question)||'—').slice(0,42))}${recent&&String(recent.question||'').length>42?'…':''}</div>
+      </div>
+    </div>` : `<div class="row"><div><div style="font-size:15px;font-weight:600">错题本还是空的</div>
+      <div class="small muted mt">把做错的题、易混的知识点记下来，配上解析，考前只看这一页</div></div>`;
+
+  /* 科目分布指标 */
+  const bySub = {};
+  all.forEach(x=>{ const k = x.subject || '其他'; bySub[k] = (bySub[k]||0)+1; });
+  const topSubs = Object.keys(bySub).sort((a,b)=>bySub[b]-bySub[a]).slice(0,4);
+  const metrics = topSubs.slice(0,4).map(k=>({lab:k, num:bySub[k], unit:'题', who:'usagi'}));
+  if(!metrics.length) metrics.push({lab:'科目分布', num:'—', unit:'', who:'kuri'});
+  $('#misMetrics').className = 'grid' + Math.min(4, Math.max(1, metrics.length)) + ' mt';
+  $('#misMetrics').innerHTML = metrics.map(x=>
+    `<div class="metric"><div><div class="lab">${esc(x.lab)}</div><div class="num">${x.num}<span class="unit">${x.unit}</span></div></div>${mascot(x.who,30)}</div>`).join('');
+
+  /* 筛选 */
+  const chips = [['all','全部'],['pending','待攻克'],['mastered','已掌握']]
+    .concat(misSubjects().map(k=>['sub:'+k, k]));
+  $('#misFilters').innerHTML = chips.map(c=>
+    `<button class="btn btn-sm ${cur===c[0]?'btn-primary':''}" data-act="filterMistake" data-f="${esc(c[0])}">${esc(c[1])}</button>`).join('')
+    + `<span class="small muted grow" style="text-align:right">共 ${all.length} 道 · 待攻克 ${pending} 道</span>`;
+
+  /* 列表 */
+  let rows = all.slice();
+  if(cur === 'pending') rows = rows.filter(x=>!x.mastered);
+  else if(cur === 'mastered') rows = rows.filter(x=>x.mastered);
+  else if(cur.indexOf('sub:') === 0) rows = rows.filter(x=>(x.subject||'其他')===cur.slice(4));
+  rows.sort((a,b)=>String(b.createdAt||b.date||'').localeCompare(String(a.createdAt||a.date||'')));
+
+  $('#mistakeList').innerHTML = rows.length ? rows.map(x=>{
+    const sub = x.subject || '其他';
+    return `<div class="card" style="margin-bottom:10px;border-left:4px solid ${misColor(sub)}">
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <span class="pill" style="background:${misColor(sub)};color:#fff">${esc(sub)}</span>
+        <span class="pill ${x.mastered?'pill-ok':'pill-p0'}">${x.mastered?'已掌握':'待攻克'}</span>
+        ${x.source?`<span class="small muted">来源：${esc(x.source)}</span>`:''}
+        <span class="small muted" style="margin-left:auto">${esc(x.date||'')}</span>
+      </div>
+      <div class="mis-q mt">${esc(x.question)}</div>
+      <div class="mis-ans">
+        <div class="mis-box wrong"><div class="small muted">我的答案 / 错因</div>${esc(x.myAns)||'—'}</div>
+        <div class="mis-box right"><div class="small muted">正确答案</div>${esc(x.answer)||'—'}</div>
+      </div>
+      ${x.analysis?`<div class="mis-analysis"><b class="small">解析</b><div style="margin-top:4px">${esc(x.analysis)}</div></div>`:''}
+      <div class="row mt" style="gap:8px">
+        <button class="btn btn-sm ${x.mastered?'':'btn-primary'}" data-act="toggleMistake" data-id="${esc(x.id)}">${x.mastered?'标记待复习':'标记已掌握'}</button>
+        <button class="btn btn-sm" data-act="editMistake" data-id="${esc(x.id)}">编辑</button>
+        <button class="btn btn-sm btn-danger" data-act="delMistake" data-id="${esc(x.id)}">删除</button>
+      </div>
+    </div>`;
+  }).join('') : emptyBox('hachi', cur==='all' ? '还没有错题，先在上面收录一道' : '这个筛选下暂时没有错题');
+}
+
+
 /* ---------- 学习闪卡 ----------
    复习间隔用「莱特纳盒子」的简化版：记住一次就往后挪一格，间隔越来越长 */
 const INTERVALS = [1, 2, 4, 7, 15];          // 第 0~4 格对应的复习间隔（天）
@@ -1401,15 +1530,17 @@ const VOCAB_STAGES = [
 
 /* 词源：内置词库已移除。单词来自三处——本地导入、手动添加、在线加载(仅内存) */
 const ONLINE = {words:[], status:{}};   // 在线词只驻留运行时内存，不写入 localStorage
+/* S.vocab.hidden：被手动删掉的在线词 id（在线词刷新会重来，所以记一份隐藏名单） */
 const vocabById = id => (S.vocab && S.vocab.imported || []).find(w => w.id === id)
   || (S.vocab && S.vocab.custom || []).find(w => w.id === id)
   || ONLINE.words.find(w => w.id === id) || null;
 
 function vocabPool(){
   const banks = (S.vocab.banks && S.vocab.banks.length) ? S.vocab.banks : Object.keys(VOCAB_BANKS);
-  return (S.vocab.imported || []).filter(w => banks.includes(w.bank))
-    .concat(ONLINE.words.filter(w => banks.includes(w.bank)))
-    .concat(S.vocab.custom || []);
+  const hidden = new Set(S.vocab.hidden || []);
+  return (S.vocab.imported || []).filter(w => banks.includes(w.bank) && !hidden.has(w.id))
+    .concat(ONLINE.words.filter(w => banks.includes(w.bank) && !hidden.has(w.id)))
+    .concat((S.vocab.custom || []).filter(w => !hidden.has(w.id)));
 }
 function vocabProg(id){
   return S.vocab.progress[id] || {box:-1, next:'', seen:0, ok:0, no:0, lastAt:''};
@@ -1534,6 +1665,8 @@ function setVocabTab(t){
 /* ---------- 精选词库市场：经过验证的公开词库，一键导入为在线源 ---------- */
 const MARKET_BASE = 'https://cdn.jsdelivr.net/gh/KyleBing/english-vocabulary@master/';
 const MARKET_BANKS = [
+  {id:'tem8', name:'专八词汇 · 如鱼得水', desc:'英语专业八级核心词 · 词性 + 中文释义（公开专八词表，非原书内容）', n:12195,
+   file:'full_line_tsv/simple/%E4%B9%B1%E5%BA%8F/%E4%B8%93%E5%85%AB.txt', color:'#C0392B', fmt:'tsv-tem8'},
   {id:'gaokao3500', name:'高考核心 3500', desc:'高中/高考大纲核心词', n:6008,
    file:'2%20%E9%AB%98%E4%B8%AD-%E4%B9%B1%E5%BA%8F.txt', color:'#EE6E9F'},
   {id:'kaoyan', name:'考研核心词', desc:'考研英语大纲词汇（专八可先用此打基础）', n:9602,
@@ -1555,7 +1688,11 @@ function renderMarket(){
   const srcs = S.vocab.sources || [];
   box.innerHTML = MARKET_BANKS.map(m => {
     const url = marketUrl(m);
-    const added = srcs.some(s => s.url === url);
+    const src = srcs.find(s => s.url === url);
+    const st = src ? (ONLINE.status[src.id] || {state:'idle', n:0, msg:''}) : null;
+    const state = !src ? '' : st.state === 'ok' ? `已加载 ${st.n} 词`
+      : st.state === 'err' ? `加载失败：${esc(st.msg || '')}`
+      : st.state === 'loading' ? '正在加载…' : '已导入';
     return `<div class="bank-card" style="display:block;cursor:default">
       <div class="row" style="gap:6px;align-items:center">
         <span class="dot" style="background:${m.color}"></span>
@@ -1563,10 +1700,31 @@ function renderMarket(){
         <span class="small muted">${m.n} 词</span>
       </div>
       <div class="small muted mt" style="min-height:32px">${esc(m.desc)}</div>
-      <button class="btn btn-sm ${added?'':'btn-primary'} mt" data-act="marketImport" data-id="${m.id}" ${added?'disabled':''} style="width:100%">
-        ${added ? '已导入 · 可在下方刷新' : '一键导入'}</button>
+      ${src ? `<div class="small mt" style="color:var(--accent)">${state}</div>
+        <div class="row mt" style="gap:6px">
+          <button class="btn btn-sm grow" data-act="marketRefresh" data-id="${m.id}">刷新</button>
+          <button class="btn btn-sm btn-danger grow" data-act="marketRemove" data-id="${m.id}">移除</button>
+        </div>`
+      : `<button class="btn btn-sm btn-primary mt" data-act="marketImport" data-id="${m.id}" style="width:100%">一键导入</button>`}
     </div>`;
   }).join('');
+}
+function marketRefreshFn(id){
+  const m = MARKET_BANKS.find(x => x.id === id); if(!m) return;
+  const src = (S.vocab.sources || []).find(s => s.url === marketUrl(m));
+  if(!src) return;
+  loadOnlineSources(src.id);
+}
+function marketRemoveFn(id){
+  const m = MARKET_BANKS.find(x => x.id === id); if(!m) return;
+  const src = (S.vocab.sources || []).find(s => s.url === marketUrl(m));
+  if(!src) return;
+  if(!confirm(`移除「${m.name}」？词会从复习里移除，已学进度保留。`)) return;
+  S.vocab.sources = (S.vocab.sources || []).filter(s => s.id !== src.id);
+  const prefix = 'on_' + hashId(src.id) + '_';
+  ONLINE.words = ONLINE.words.filter(w => w.id.indexOf(prefix) !== 0);
+  delete ONLINE.status[src.id];
+  save(); renderMarket(); renderVocab(); renderDash();
 }
 async function marketImportFn(id){
   const m = MARKET_BANKS.find(x => x.id === id);
@@ -1575,7 +1733,7 @@ async function marketImportFn(id){
   const url = marketUrl(m);
   if(S.vocab.sources.some(s => s.url === url)){ alert('这个词库已导入过，请在下方列表刷新即可'); return; }
   const bank = ($('#marketBank') && $('#marketBank').value) || 'mine';
-  const src = {id:'src_' + uid(), name:m.name, url, bank, enabled:true};
+  const src = {id:'src_' + uid(), name:m.name, url, bank, enabled:true, fmt:m.fmt || ''};
   S.vocab.sources.push(src);
   if(!S.vocab.banks.includes(bank)) S.vocab.banks.push(bank);
   const tip = $('#marketTip');
@@ -1583,7 +1741,7 @@ async function marketImportFn(id){
   save();
   renderOnlineSources(); renderMarket();
   await loadOnlineSources(src.id);
-  if(tip) tip.textContent = `「${m.name}」已导入，可在下方在线词库列表刷新或删除。`;
+  if(tip) tip.textContent = `「${m.name}」已导入，可在卡片里点「刷新」或「移除」。`;
 }
 
 /* ---------- 在线词库：从网址加载，只驻留内存，不占本地存储 ---------- */
@@ -1630,6 +1788,30 @@ function renderOnlineSources(){
   }).join('');
 }
 
+/* 专八词表（KyleBing full_line_tsv/simple）：word\t n::释义；v::释义\t 搭配… */
+function parseTem8Tsv(text){
+  const out = [];
+  String(text || '').split(/\r?\n/).forEach(line => {
+    if(!line.trim()) return;
+    const seg = line.split('\t').filter(Boolean);
+    if(!seg.length) return;
+    const word = seg[0].trim();
+    if(!/^[A-Za-z][A-Za-z'’.\- ]{0,40}$/.test(word)) return;
+    let mean = '';
+    for(let i = 1; i < seg.length; i++){
+      if(seg[i].indexOf('::') > 0 && /[\u4e00-\u9fa5]/.test(seg[i])){ mean = seg[i]; break; }
+    }
+    if(!mean) return;
+    const first = mean.split('¦')[0];
+    const idx = first.indexOf('::');
+    const pos = first.slice(0, idx).trim();
+    const cn = first.slice(idx + 2).replace(/[・…]/g, '').trim();
+    if(!word || !cn) return;
+    out.push({word, ph:'', mean:(pos ? pos + '. ' : '') + cn, ex:''});
+  });
+  return out;
+}
+
 async function loadOnlineSources(onlyId){
   const all = S.vocab.sources || [];
   const list = onlyId ? all.filter(s => s.id === onlyId)
@@ -1645,7 +1827,7 @@ async function loadOnlineSources(onlyId){
         if(!r.ok) throw new Error('HTTP ' + r.status);
         txt = await r.text();
       }
-      const arr = parseVocabText(txt);
+      const arr = (s.fmt === 'tsv-tem8') ? parseTem8Tsv(txt) : parseVocabText(txt);
       if(!arr.length) throw new Error('没解析出单词，检查格式或跨域设置');
       const prefix = 'on_' + hashId(s.id) + '_';
       ONLINE.words = ONLINE.words.filter(w => w.id.indexOf(prefix) !== 0);
@@ -1718,6 +1900,88 @@ function demoOnlineFn(){
 
 /* ---------- 外部词库导入 ---------- */
 let PENDING_IMPORT = [];
+/* 词性标记：abandon v. 放弃 → 词条 abandon，词性 v. */
+const POS_TOKEN = /^(?:n|v|vt|vi|adj|adv|prep|pron|conj|num|art|int|interj|aux|abbr|phr|pl)\.?$/i;
+function stripPosTag(str){
+  const tokens = String(str || '').trim().split(/\s+/).filter(Boolean);
+  const pos = [];
+  while(tokens.length > 1 && POS_TOKEN.test(tokens[tokens.length - 1])){
+    pos.unshift(tokens.pop().replace(/\.$/, ''));
+  }
+  return {word:tokens.join(' '), pos:pos.join(' ')};
+}
+
+/* 单行智能解析：先看「这一行有没有中文」，再决定谁是词条、谁是释义
+   · 有中文：第一个中文段之前的英文段 = 词条（take off 起飞 → 词条 take off）
+   · 没中文：整行就是一个词条（单词或词组都保留空格），释义留空，交联网补全
+   兼容：1. breeze — 青苔 / breeze | 微风 / breeze,微风 / breeze 微风 / breeze微风 / abandon v. 放弃
+*/
+function parseVocabLine(line){
+  let l = String(line == null ? '' : line).trim();
+  if(!l || /^[#;]/.test(l)) return null;
+
+  // ① 去行首序号
+  l = l.replace(/^(?:\d+\s*[\.、\)]\s*\)?|[\(（]\d+\s*[\)）]|\[\d+\]|[①②③④⑤⑥⑦⑧⑨⑩])\s*/, '').trim();
+  if(!l) return null;
+
+  // ② 音标 /.../ 或 [...]
+  let ph = '';
+  const pm = l.match(/(?:\/([^\/，,|｜]{2,60}?)\/|\[([^\[\]，,|｜\u4e00-\u9fa5]{2,60}?)\])/);
+  if(pm){ ph = (pm[1] || pm[2] || '').trim(); l = l.replace(pm[0], ' ').replace(/\s+/g, ' ').trim(); }
+  if(!l) return null;
+
+  const hasCn = /[\u4e00-\u9fa5]/.test(l);
+
+  // ③ 分段：Tab > | > 破折号 > 冒号 > = > 逗号 > 连续空格
+  let parts = [];
+  const seps = [/\t+/, /\s*[|｜]\s*/, /\s*[—–－]\s*/, /\s*[:：]\s*/, /\s*[=＝]\s*/, /\s*[,，]\s*/, /\s{2,}/];
+  for(const sep of seps){
+    if(sep.test(l)){ parts = l.split(sep).map(x => String(x).trim()).filter(Boolean); break; }
+  }
+  if(parts.length < 2) parts = l.split(/\s+/).map(x => String(x).trim()).filter(Boolean);
+  if(!parts.length) return null;
+
+  const isEn = x => /^[A-Za-z][A-Za-z'’\-.]*(?:\s+[A-Za-z][A-Za-z'’\-.]+)*$/.test(x);
+  let word = '', means = [];
+
+  if(!hasCn){
+    // 纯英文：整行算一个词条，词组保留内部空格（take off 不再被拆成 take / off）
+    word = parts.join(' ').replace(/\s+/g, ' ').trim();
+  } else {
+    const idx = parts.findIndex(x => /[\u4e00-\u9fa5]/.test(x));
+    if(idx > 0){
+      const head = parts.slice(0, idx);
+      word = head.every(isEn) ? head.join(' ') : (head.filter(isEn)[0] || '');
+      means = parts.slice(idx);
+    } else {
+      means = parts.filter(x => /[\u4e00-\u9fa5]/.test(x));
+      word = parts.filter(isEn).join(' ');
+    }
+    // 中英粘连：breeze微风 → breeze | 微风
+    if(!word){
+      const m = l.match(/^([A-Za-z][A-Za-z'’\-.]*(?:[ ]+[A-Za-z][A-Za-z'’\-.]*)*)\s*([\u4e00-\u9fa5].*)$/);
+      if(m){ word = m[1].trim(); means = [m[2].trim()]; }
+    }
+  }
+
+  word = String(word || '').replace(/\s+/g, ' ').trim();
+  if(!/^[A-Za-z][A-Za-z'’\-.\s]*$/.test(word)) return null;
+
+  // ④ 去掉词尾词性标记
+  let pos = '';
+  const sp = stripPosTag(word);
+  if(sp.word && sp.pos){ word = sp.word; pos = sp.pos; }
+  if(!word) return null;
+
+  // ⑤ 第一段中文做释义，其余当中文注释
+  const cnParts = means.filter(x => /[\u4e00-\u9fa5]/.test(x));
+  let mean = (cnParts[0] || '').trim();
+  const ex = cnParts.slice(1).join(' ').trim();
+  if(mean && pos && !/^(?:n|v|adj|adv|prep|pron|conj|num|art|int)\b/i.test(mean)) mean = pos + '. ' + mean;
+
+  return {word, ph, mean, ex};
+}
+
 function parseVocabText(text){
   text = String(text == null ? '' : text).trim();
   if(!text) return [];
@@ -1764,53 +2028,69 @@ function parseVocabText(text){
     }
     lines.push(l);
   });
-  return lines.map(line => {
-    line = line.trim();
-    if(!line || /^[#;]/.test(line)) return null;
-    let parts, ws = false;
-    if(line.indexOf('\t') >= 0) parts = line.split(/\t+/);
-    else if(/[|｜]/.test(line)) parts = line.split(/\s*[|｜]\s*/);
-    else if(/[,，]/.test(line)) parts = line.split(/\s*[,，]\s*/);
-    else { parts = line.split(/\s{2,}/); ws = true; }
-    parts = parts.filter(x => String(x).trim() !== '');
-    if(parts.length < 2) parts = line.split(/\s+/);
-    if(parts.length < 2) return null;
-    const word = parts[0].trim(), p1 = (parts[1]||'').trim();
-    let ph = '', mean = '', ex = '';
-    if(/^\//.test(p1) || /^\[/.test(p1)){
-      ph = p1; mean = (parts[2]||'').trim(); ex = parts.slice(3).join(' ').trim();
-    }else if(ws && parts.length > 2){
-      mean = parts.slice(1).join(' ').trim();
-    }else{
-      mean = p1; ex = parts.slice(2).join(' ').trim();
-    }
-    return word && mean ? {word, ph, mean, ex} : null;
-  }).filter(Boolean);
+  return lines.map(parseVocabLine).filter(Boolean);
 }
+
 function previewImportFn(){
   const list = parseVocabText($('#importWords').value);
   PENDING_IMPORT = list;
   const target = $('#importBank').value;
   const bname = VOCAB_BANKS[target] ? VOCAB_BANKS[target].name : '我的词库';
+  const noMean = list.filter(w => !w.mean).length;
   $('#importPrev').innerHTML = list.length
-    ? `<div class="small" style="color:var(--accent);font-weight:600">解析到 ${list.length} 个词，准备追加到「${bname}」</div>
+    ? `<div class="small" style="color:var(--accent);font-weight:600">解析到 ${list.length} 个词条，准备追加到「${bname}」${noMean ? `（${noMean} 个还没有中文释义，点「确认导入」时会自动补全）` : ''}</div>
        <div style="max-height:190px;overflow:auto;margin-top:6px">${list.slice(0,40).map(w =>
          `<div class="row small" style="gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)">
-           <b style="width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(w.word)}</b>
-           <span class="muted grow">${esc(w.mean)}</span></div>`).join('')}
+           <b style="width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(w.word)}</b>
+           <span class="muted grow">${w.mean ? esc(w.mean) : '<i>待补中文释义</i>'}</span></div>`).join('')}
        ${list.length > 40 ? `<div class="small muted">…… 其余 ${list.length-40} 个略</div>` : ''}</div>`
     : '<div class="small muted">没解析出有效单词，检查一下上面的格式说明。</div>';
 }
-function doImportVocabFn(){
+async function doImportVocabFn(){
+  // 自动清理旧版把「序号」误当单词的脏数据
+  const badRows = (S.vocab.imported||[]).filter(w => /^\d+[\.、\)]?$/.test(String(w.word||'').trim()));
+  if(badRows.length){
+    const badIds = new Set(badRows.map(w => w.id));
+    S.vocab.imported = S.vocab.imported.filter(w => !badIds.has(w.id));
+  }
   if(!PENDING_IMPORT.length){
     previewImportFn();
     if(!PENDING_IMPORT.length){ alert('没有可导入的词'); return; }
   }
   const target = $('#importBank').value;
+  const prev = $('#importPrev');
+
+  /* 没有中文释义的（纯英文词表 / 词组）：先自动联网补全，再入库 */
+  const need = PENDING_IMPORT.filter(w => !String(w.mean || '').trim());
+  const AUTO_MAX = 120;
+  let filled = 0, skipped = 0;
+  if(need.length && !ENRICHING){
+    ENRICHING = true;
+    const todo = need.slice(0, AUTO_MAX);
+    skipped = need.length - todo.length;
+    let done = 0;
+    const batch = 4;
+    for(let i = 0; i < todo.length; i += batch){
+      await Promise.all(todo.slice(i, i + batch).map(async w => {
+        try{
+          const info = await lookupWord(w.word);
+          if(info && info.mean){ w.mean = info.mean; filled++; }
+          if(!w.ph && info && info.ph) w.ph = info.ph;
+          if(!w.ex && info && info.ex) w.ex = info.ex;
+        }catch(e){}
+        done++;
+        if(prev) prev.innerHTML = `<div class="small muted">正在联网补全中文释义… ${done} / ${todo.length}</div>`;
+      }));
+    }
+    ENRICHING = false;
+  }
+
+  const list = PENDING_IMPORT.filter(w => String(w.word||'').trim() && String(w.mean||'').trim());
+  const noMean = PENDING_IMPORT.length - list.length;
   const exist = new Set(vocabPool().filter(w => w.bank === target).map(w => String(w.word).toLowerCase()));
   let added = 0, dup = 0;
-  PENDING_IMPORT.forEach(w => {
-    const key = w.word.toLowerCase();
+  list.forEach(w => {
+    const key = String(w.word).toLowerCase();
     if(exist.has(key)){ dup++; return; }
     exist.add(key);
     S.vocab.imported.push({id:'imp_' + uid(), bank:target, word:w.word, ph:w.ph, mean:w.mean, ex:w.ex, exCn:''});
@@ -1819,7 +2099,11 @@ function doImportVocabFn(){
   if(added && !S.vocab.banks.includes(target)) S.vocab.banks.push(target);
   save(); renderVocab(); renderDash();
   $('#importWords').value = ''; PENDING_IMPORT = [];
-  $('#importPrev').innerHTML = `<div class="small" style="color:#4F7038">导入完成：新增 ${added} 词，跳过重复 ${dup} 词。</div>`;
+  if(prev) prev.innerHTML = `<div class="small" style="color:#4F7038">导入完成：新增 ${added} 词，跳过重复 ${dup} 词`
+    + `${filled ? '，自动补全释义 ' + filled + ' 个' : ''}`
+    + `${noMean ? '，' + noMean + ' 个没查到释义已跳过' : ''}`
+    + `${skipped ? '；另有 ' + skipped + ' 个超出自动补全上限，可先点「联网补全中文」再导入' : ''}`
+    + `${badRows.length ? '；清理旧版误识别 ' + badRows.length + ' 条' : ''}。</div>`;
 }
 function exportVocabBankFn(){
   const target = $('#importBank').value;
@@ -1850,19 +2134,56 @@ const DICT_API = 'https://api.dictionaryapi.dev/api/v2/entries/en/';
 const TRANS_API = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=';
 let ENRICHING = false;
 
-/* 从词文本里抽出英文单词（忽略已带释义的行，只取第一个 token） */
-function extractWords(text){
-  return String(text||'').split(/\r?\n/).map(l=>l.trim())
-    .filter(Boolean)
-    .map(l=> l.split(/\s*[|｜\t]| {2,}/)[0].trim())
-    .filter(w=> /^[A-Za-z][A-Za-z'’\- ]*$/.test(w));
+/* 判断一行是否为纯英文单词（无任何中文/释义信息） */
+function isBareEnglish(line){
+  const t = String(line||'').trim();
+  if(!t) return false;
+  if(/[\u4e00-\u9fa5]/.test(t)) return false;   // 含中文=>已带释义
+  if(/[|｜\t]/.test(t)){
+    const parts = t.split(/\s*[|｜\t]\s*/).filter(Boolean);
+    if(parts.length > 1) return false;            // 有分隔符且多段=>已结构化
+  }
+  return /^[A-Za-z][A-Za-z'’\- ]{0,59}$/.test(t);
+}
+
+/* 触发隐藏的文件选择框 */
+function pickWordFileFn(){
+  const inp = $('#wordFile');
+  if(inp) inp.click();
+}
+/* 上传 TXT：自动识别中英文，整理成「词 | 音标 | 释义 | 例句」写回文本框；纯英文行稍后联网补全 */
+function onWordFileChosen(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const raw = String(reader.result||'');
+    const parsed = parseVocabText(raw);
+    const lines = raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+    const st = $('#enrichStatus');
+    if(parsed.length){
+      // 直接结构化成标准格式（没中文的会留空，导入时自动补）
+      const out = parsed.map(w => [w.word, w.ph||'', w.mean||'', w.ex||''].join(' | '));
+      $('#importWords').value = out.join('\n');
+      PENDING_IMPORT = [];
+      const noMean = parsed.filter(w => !w.mean).length;
+      if(st) st.innerHTML = `<span style="color:var(--accent)">已识别 ${parsed.length} 个词条${noMean ? `，其中 ${noMean} 个还没中文释义` : ''}。点「解析预览」→「确认导入」，缺释义的会自动补全中文。</span>`;
+    } else {
+      // 全是纯英文单词：先原样填入，提示联网补全
+      const words = lines.map(l=>l.split(/\s*[|｜\t]| {2,}/)[0].trim()).filter(w=>/^[A-Za-z][A-Za-z'’\- ]*$/.test(w));
+      $('#importWords').value = words.map(w=>`${w} |  |  | `).join('\n');
+      PENDING_IMPORT = [];
+      if(st) st.innerHTML = `<span style="color:var(--accent)">检测到 ${words.length} 个英文词条（单词或词组均可），点「解析预览」→「确认导入」会自动补上中文释义；也可先点「联网补全中文」看结果。</span>`;
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
 }
 
 /* 单个词查词典：返回 {ph, mean, ex, exCn} */
 async function lookupWord(word){
   const out = {ph:'', mean:'', ex:'', exCn:''};
-  // 音标 + 英文释义 + 例句
-  try{
+  const isPhrase = /\s/.test(String(word || '').trim());
+  // 音标 + 英文释义 + 例句（词组在英英词典里查不到，直接走翻译）
+  if(!isPhrase) try{
     const r = await fetch(DICT_API + encodeURIComponent(word));
     if(r.ok){
       const arr = await r.json();
@@ -1895,6 +2216,8 @@ async function lookupWord(word){
       }
     }catch(e){}
   }
+  // 翻译没出中文（比如原样返回英文）就不用它
+  if(out.mean && !/[一-龥]/.test(out.mean)) out.mean = '';
   // 例句的中文翻译（可选，失败不影响）
   if(out.ex){
     try{
@@ -1904,23 +2227,6 @@ async function lookupWord(word){
   }
   delete out._enDef;
   return out;
-}
-
-/* 上传 txt：把单词写入文本框，等用户点“补全” */
-function pickWordFileFn(){
-  const inp = $('#wordFile');
-  if(inp) inp.click();
-}
-function onWordFileChosen(file){
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const words = extractWords(String(reader.result||''));
-    $('#importWords').value = words.map(w=>`${w} |  |  | `).join('\n');
-    PENDING_IMPORT = [];
-    $('#enrichStatus').innerHTML = `<span style="color:var(--accent)">已读取 ${words.length} 个单词，点「联网补全」查音标/释义/例句</span>`;
-  };
-  reader.readAsText(file, 'UTF-8');
 }
 
 /* 联网补全：逐词查词典，写回文本框（带进度） */
@@ -1938,16 +2244,16 @@ async function enrichWordsFn(){
   for(let i=0;i<lines.length;i+=batch){
     const grp = lines.slice(i, i+batch);
     await Promise.all(grp.map(async line=>{
-      const parts = line.split(/\s*[|｜]\s*/);
+      let parts = line.split(/\s*[|｜]\s*/);
+      if(parts.length < 2) parts = line.split(/\t+| {2,}/);
       const word = (parts[0]||'').trim();
       if(!word){ out.push(line); done++; return; }
-      // 已有中文释义（第 3 段）就跳过联网
-      if(parts[2] && parts[2].trim()){
-        out.push(line); done++; okN++; return;
-      }
+      // 已有中文释义就跳过联网（第2段或第3段含中文）
+      const hasMean = parts.slice(1).some(x=>/[\u4e00-\u9fa5]/.test(x||''));
+      if(hasMean){ out.push(line); done++; okN++; return; }
       try{
         const info = await lookupWord(word);
-        const mean = info.mean || (info.ex ? '(英) '+info.ex.slice(0,60) : '');
+        const mean = info.mean || (info.ex ? '(英) '+info.ex.slice(0,80) : '');
         if(mean) okN++;
         out.push([word, info.ph||'', mean, info.ex||'', info.exCn||''].join(' | '));
       }catch(e){ out.push(line); }
@@ -1987,11 +2293,13 @@ function delCustomBankFn(el){
   save(); renderVocab(); renderDash();
 }
 function fillBankSelects(){
-  // 让自建词库出现在所有“归入/追加到”下拉里
+  // 所有下拉只保留「我的词库」+ 自建库；移除旧的内置库选项
   const opts = (S.vocab.customBanks||[]).map(b=>`<option value="${b.id}">追加到：${esc(b.name)}</option>`).join('');
   ['#importBank','#marketBank','#onBank','#dailyBank'].forEach(sel=>{
     const el = $(sel); if(!el) return;
     el.querySelectorAll('option[data-custom]').forEach(o=>o.remove());
+    // 清掉历史版本残留的内置库选项
+    Array.prototype.slice.call(el.options).forEach(o=>{ if(['tem8','gaokao','edu'].indexOf(o.value)>=0) o.remove(); });
     if(opts) el.insertAdjacentHTML('beforeend', opts.replace(/<option /g,'<option data-custom="1" '));
   });
 }
@@ -2028,6 +2336,362 @@ function renderDailyGroups(){
           <a href="javascript:void(0)" data-act="delDailyWord" data-id="${w.id}" style="color:var(--danger);margin-left:4px">×</a></span>`).join('')}</div>
     </div>`;
   }).join('') : '<div class="small muted">还没有每日生词记录</div>';
+}
+
+/* ============================================================
+   查词助手：中英互查 + 多来源聚合（本地词库 / Free Dictionary / 在线翻译 / Datamuse）
+   牛津/剑桥/科林斯为商业版权词典无免费接口，故用公开可跨域源聚合近似体验
+   ============================================================ */
+const DATAMUSE_API = 'https://api.datamuse.com/words?';
+const WIKI_API = 'https://en.wiktionary.org/api/rest_v1/page/definition/';
+let DICT_RESULT = null;   // 当前查词结果，供「加入我的词库」使用
+let DICT_BUSY = false;
+
+/* 判断输入是否为中文（含汉字） */
+function hasChinese(str){ return /[\u4e00-\u9fa5]/.test(String(str||'')); }
+
+/* 去掉词典接口返回的 HTML 标签，保留纯净文本 */
+function stripTags(html){
+  return String(html==null?'':html)
+    .replace(/<style[\s\S]*?<\/style>/gi,'')
+    .replace(/<script[\s\S]*?<\/script>/gi,'')
+    .replace(/<[^>]+>/g,'')
+    .replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<')
+    .replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#0?39;/g,"'")
+    .replace(/\s+/g,' ').trim();
+}
+
+/* 在线翻译：Google 优先，失败时退到 MyMemory（两个源都允许跨域） */
+async function translateText(text, sl, tl){
+  const src = String(text==null?'':text).trim();
+  if(!src) return '';
+  try{
+    const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl='+sl+'&tl='+tl+'&dt=t&q='+encodeURIComponent(src);
+    const r = await fetch(url);
+    if(r.ok){
+      const j = await r.json();
+      const out = ((j && j[0]) || []).map(x=>x[0]).join('').trim();
+      if(out) return out;
+    }
+  }catch(e){}
+  try{
+    const lp = sl + '|' + tl;
+    const r = await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(src)+'&langpair='+encodeURIComponent(lp));
+    if(r.ok){
+      const j = await r.json();
+      const out = String((j && j.responseData && j.responseData.translatedText) || '')
+        .replace(/&#x0?D;|&#13;|&#10;/gi, ' ').replace(/\s+/g, ' ').trim();
+      if(out && !/MYMEMORY WARNING|QUOTA/i.test(out)) return out;
+    }
+  }catch(e){}
+  return '';
+}
+
+/* 批量翻译多行：一次请求翻完，返回与输入等长的数组 */
+async function translateLines(lines, sl, tl){
+  const arr = (lines||[]).map(x=>String(x==null?'':x).trim()).filter(Boolean);
+  if(!arr.length) return [];
+  if(arr.length === 1) return [await translateText(arr[0], sl, tl)];
+  const out = await translateText(arr.join('\n'), sl, tl);
+  const parts = String(out||'').split('\n').map(x=>x.trim());
+  if(parts.length === arr.length) return parts;
+  const res = [];
+  for(const x of arr.slice(0,12)) res.push(await translateText(x, sl, tl));
+  while(res.length < arr.length) res.push('');
+  return res;
+}
+
+/* 英英释义 + 音标 + 例句（Free Dictionary / dictionaryapi.dev） */
+async function fetchEnglishDict(word){
+  const out = {ph:'', audio:'', groups:[], examples:[]};
+  try{
+    const r = await fetch(DICT_API + encodeURIComponent(word));
+    if(r.ok){
+      const arr = await r.json();
+      const w = Array.isArray(arr) ? arr[0] : null;
+      if(w){
+        out.ph = w.phonetic || (w.phonetics||[]).map(p=>p.text).find(Boolean) || '';
+        out.audio = (w.phonetics||[]).map(p=>p.audio).filter(Boolean)[0] || '';
+        (w.meanings||[]).slice(0,4).forEach(m=>{
+          const defs = [];
+          (m.definitions||[]).slice(0,4).forEach(d=>{
+            if(d.definition) defs.push({en:d.definition});
+            if(d.example && String(d.example).length > 6) out.examples.push({en:d.example, src:'Free Dictionary'});
+          });
+          if(defs.length) out.groups.push({pos:m.partOfSpeech||'', defs});
+        });
+      }
+    }
+  }catch(e){}
+  return out;
+}
+
+/* Wiktionary（维基词典）：补充释义与例句，例句带出处 */
+async function fetchWiktionary(word){
+  const out = {groups:[], examples:[]};
+  try{
+    const r = await fetch(WIKI_API + encodeURIComponent(word));
+    if(!r.ok) return out;
+    const j = await r.json();
+    ((j && j.en) || []).slice(0,4).forEach(g=>{
+      const defs = [];
+      (g.definitions||[]).slice(0,4).forEach(d=>{
+        const en = stripTags(d.definition);
+        if(en) defs.push({en});
+        (d.examples || d.parsedExamples || []).slice(0,2).forEach(ex=>{
+          const txt = stripTags(ex && (ex.example || ex));
+          if(txt && txt.length > 6) out.examples.push({en:txt, src:'Wiktionary'});
+        });
+      });
+      if(defs.length) out.groups.push({pos:g.partOfSpeech||'', defs});
+    });
+  }catch(e){}
+  return out;
+}
+
+/* Tatoeba：公开例句库（CC BY 2.0 FR），补充真实语境例句 */
+async function fetchTatoeba(word){
+  const out = [];
+  try{
+    const r = await fetch('https://api.tatoeba.org/unstable/sentences?lang=eng&q='+encodeURIComponent(word)+'&limit=4&sort=relevance');
+    if(!r.ok) return out;
+    const j = await r.json();
+    ((j && j.data) || []).slice(0,3).forEach(x=>{
+      const t = String(x.text||'').trim();
+      if(t.length > 6) out.push({en:t, src:'Tatoeba'});
+    });
+  }catch(e){}
+  return out;
+}
+
+/* Datamuse 通用请求 */
+async function datamuse(params){
+  try{
+    const r = await fetch(DATAMUSE_API + params);
+    if(!r.ok) return [];
+    return await r.json();
+  }catch(e){ return []; }
+}
+
+/* 同义词 */
+async function fetchSynonyms(word){
+  const j = await datamuse('rel_syn=' + encodeURIComponent(word) + '&max=10');
+  return (j||[]).map(x=>x.word).filter(Boolean).slice(0,10);
+}
+/* 反义词 */
+async function fetchAntonyms(word){
+  const j = await datamuse('rel_ant=' + encodeURIComponent(word) + '&max=8');
+  return (j||[]).map(x=>x.word).filter(Boolean).slice(0,8);
+}
+
+/* 词组搭配：Datamuse 统计「常出现在词前 / 词后」的词，过滤虚词 */
+const COLL_STOP = new Set(('the a an and or of to in on at for with from that this those these was is are am be been being it its his her their our your my by as not no so but if then than when which who whom whose will would can could should may might must do does did have has had he she they we you i me him them us also very more most such some any all each every other into over under about up down out off again further once here there why how what only own same too just now').split(/\s+/));
+async function fetchCollocations(word){
+  const [before, after] = await Promise.all([
+    datamuse('rel_bgb=' + encodeURIComponent(word) + '&max=30'),
+    datamuse('rel_bga=' + encodeURIComponent(word) + '&max=30')
+  ]);
+  const clean = arr => (arr||[]).map(x=>String(x.word||'')).filter(w=>{
+    const lw = w.toLowerCase();
+    return w && !COLL_STOP.has(lw) && !/^[\W_]+$/.test(w) && lw !== String(word).toLowerCase();
+  }).slice(0,6);
+  return {before:clean(before), after:clean(after)};
+}
+
+/* 主查词流程：聚合多个公开来源，按来源分区标注 */
+async function dictSearchFn(){
+  if(DICT_BUSY) return;
+  const q = v('#dictQuery');
+  const box = $('#dictResult');
+  if(!q){ $('#dictQuery').focus(); return; }
+  DICT_BUSY = true;
+  if(box) box.innerHTML = '<div class="small muted">查询中…（Free Dictionary / Wiktionary / Datamuse / 翻译）</div>';
+
+  let word = q, cnQuery = '', alts = [];
+  if(hasChinese(q)){
+    const tr = await translateText(q, 'zh-CN', 'en');
+    const lines = String(tr||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    word = lines[0] || q;
+    alts = lines.slice(1,4);
+    cnQuery = q;
+  }
+
+  const [eng, wiki, tato, syn, ant, coll] = await Promise.all([
+    fetchEnglishDict(word),
+    fetchWiktionary(word),
+    fetchTatoeba(word),
+    fetchSynonyms(word),
+    fetchAntonyms(word),
+    fetchCollocations(word)
+  ]);
+
+  /* 词组搭配：一次批量翻译，给每条搭配补上中文含义 */
+  const collPhrase = coll.before.map(w => w + ' ' + word).concat(coll.after.map(w => word + ' ' + w));
+  const collCn = collPhrase.length ? await translateLines(collPhrase, 'en', 'zh-CN') : [];
+
+  /* 合并词性分组，逐义项记录来源 */
+  const groups = [];
+  const seenDef = new Set();
+  const addGroup = (g, srcName) => {
+    const pos = g.pos || '';
+    let hit = groups.find(x=>x.pos.toLowerCase() === pos.toLowerCase());
+    if(!hit){ hit = {pos, defs:[], srcs:[]}; groups.push(hit); }
+    if(hit.srcs.indexOf(srcName) < 0) hit.srcs.push(srcName);
+    g.defs.forEach(d=>{
+      const key = String(d.en||'').toLowerCase().replace(/[.。;；\s]+$/,'');
+      if(!key || seenDef.has(key)) return;
+      seenDef.add(key);
+      hit.defs.push({en:d.en, src:srcName});
+    });
+  };
+  eng.groups.forEach(g=>addGroup(g, 'Free Dictionary'));
+  wiki.groups.forEach(g=>addGroup(g, 'Wiktionary'));
+
+  /* 中文释义：按词性取前两条英文释义，批量机器翻译 */
+  const cnSrc = [], cnPos = [];
+  groups.slice(0,4).forEach((g,gi)=>{
+    g.defs.slice(0,2).forEach(d=>{ cnSrc.push(d.en); cnPos.push(gi); });
+  });
+  const cnArr = await translateLines(cnSrc, 'en', 'zh-CN');
+  const cnByGroup = groups.map(()=>[]);
+  cnArr.forEach((cn,i)=>{ if(cn && cnPos[i]!=null) cnByGroup[cnPos[i]].push(cn); });
+  let wholeCn = '';
+  if(!groups.length) wholeCn = await translateText(word, 'en', 'zh-CN');
+
+  /* 例句合并去重，最多 3 条，逐条翻译 */
+  const exSeen = new Set(), examples = [];
+  (eng.examples||[]).concat(wiki.examples||[], tato||[]).forEach(e=>{
+    const key = String(e.en||'').toLowerCase();
+    if(!key || exSeen.has(key)) return;
+    exSeen.add(key); examples.push(e);
+  });
+  const exTop = examples.slice(0,5);
+  const exCn = await translateLines(exTop.map(e=>e.en), 'en', 'zh-CN');
+
+  /* 本机词库优先作为可入库释义 */
+  const local = vocabPool().find(x=>String(x.word).toLowerCase()===word.toLowerCase() && x.mean);
+  const cnJoined = groups.slice(0,4).map((g,i)=>{
+    const arr = (cnByGroup[i]||[]).filter(Boolean);
+    return arr.length ? (g.pos ? g.pos + '. ' : '') + arr.join('；') : '';
+  }).filter(Boolean).join(' ｜ ');
+  const mean = (local && local.mean) || cnJoined || wholeCn || (groups[0] && groups[0].defs[0] && groups[0].defs[0].en) || '';
+  DICT_RESULT = {word, mean, ph:eng.ph||'', ex:(exTop[0]||{}).en||'', exCn:(exCn[0]||''), bank:'mine'};
+
+  /* ---------- 渲染 ---------- */
+  const srcBox = (name, body, note) => `<div style="border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px">
+      <div class="row" style="gap:8px;margin-bottom:6px">
+        <span class="small" style="font-weight:700;color:var(--accent)">${name}</span>
+        ${note?`<span class="small muted" style="margin-left:auto">${note}</span>`:''}
+      </div>
+      <div class="small" style="line-height:1.85">${body}</div></div>`;
+
+  let html = `<div class="row" style="gap:10px;align-items:baseline;margin-bottom:6px;flex-wrap:wrap">
+      <b style="font-size:23px;letter-spacing:.2px">${esc(word)}</b>
+      ${eng.ph?`<span class="muted" style="font-size:14px">${esc(eng.ph)}</span>`:''}
+      ${eng.audio?`<button class="btn btn-sm" data-act="dictPlay" data-u="${esc(eng.audio)}">🔊 朗读</button>`:''}
+      ${cnQuery?`<span class="small muted">「${esc(cnQuery)}」→ 英文</span>`:''}
+    </div>`;
+  if(alts.length){
+    html += `<div class="row" style="gap:6px;margin-bottom:8px"><span class="small muted">也可能对应：</span>
+      ${alts.map(w=>`<button class="btn btn-sm" data-act="dictAgain" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+  }
+  if(local && local.mean) html += srcBox('本机词库 · 你已收录', esc(local.mean));
+
+  /* 中文释义（按词性） */
+  let cnHtml = '';
+  groups.slice(0,4).forEach((g,i)=>{
+    const arr = (cnByGroup[i]||[]).filter(Boolean);
+    if(!arr.length) return;
+    cnHtml += `<div style="margin-bottom:6px">${g.pos?`<b><i>${esc(g.pos)}</i></b>`:''}
+      ${arr.map((x,j)=>`<div style="padding-left:10px">${j+1}. ${esc(x)}</div>`).join('')}</div>`;
+  });
+  if(!cnHtml && wholeCn) cnHtml = esc(wholeCn);
+  html += srcBox('中文释义', cnHtml || '<span class="muted">未取到中文释义，可先「加入我的词库」再手动补充</span>', 'Google Translate 机器翻译');
+
+  /* 英文释义：两个来源分别成块 */
+  const defsOf = srcName => {
+    const parts = [];
+    groups.forEach(g=>{
+      const ds = g.defs.filter(d=>d.src===srcName).slice(0,4);
+      if(!ds.length) return;
+      parts.push(`<div style="margin-bottom:6px">${g.pos?`<b><i>${esc(g.pos)}</i></b>`:''}
+        ${ds.map((d,i)=>`<div style="padding-left:10px">${i+1}. ${esc(d.en)}</div>`).join('')}</div>`);
+    });
+    return parts.join('');
+  };
+  const fdDefs = defsOf('Free Dictionary');
+  const wkDefs = defsOf('Wiktionary');
+  html += srcBox('英英释义', fdDefs || '<span class="muted">未取到（可能是词组、专有名词，或该词未收录）</span>', 'Free Dictionary');
+  if(wkDefs) html += srcBox('英英释义（补充）', wkDefs, 'Wiktionary');
+
+  /* 词组搭配：每条都带中文含义 */
+  const collPill = (phrase, cn) => `<span class="pill" style="margin:2px 5px 5px 0;display:inline-flex;gap:6px;align-items:baseline;max-width:100%">
+      <b>${esc(phrase)}</b>${cn ? `<span class="muted" style="font-weight:400">${esc(cn)}</span>` : ''}</span>`;
+  let collHtml = '';
+  if(coll.before.length){
+    collHtml += `<div class="small muted" style="margin-bottom:3px">常见「… + ${esc(word)}」</div><div>`
+      + coll.before.map((w,i) => collPill(w + ' ' + word, collCn[i] || '')).join('')
+      + `</div>`;
+  }
+  if(coll.after.length){
+    const base = coll.before.length;
+    collHtml += `<div class="small muted" style="margin:9px 0 3px">常见「${esc(word)} + …」</div><div>`
+      + coll.after.map((w,i) => collPill(word + ' ' + w, collCn[base + i] || '')).join('')
+      + `</div>`;
+  }
+  html += srcBox('词组搭配', collHtml || '<span class="muted">这个词暂未取到常见搭配</span>', 'Datamuse 词频统计 · 中文为机器翻译');
+
+  /* 例句（逐条标来源） */
+  const exHtml = exTop.length ? exTop.map((e,i)=>`<div style="margin-bottom:10px">
+      <div>${i+1}. ${esc(e.en)}</div>
+      ${exCn[i]?`<div class="muted" style="padding-left:13px">${esc(exCn[i])}</div>`:''}
+      <div style="padding-left:13px;margin-top:3px"><span class="pill" style="font-size:10px">来源：${esc(e.src)}</span></div>
+    </div>`).join('') : '<span class="muted">未取到例句</span>';
+  html += srcBox('例句', exHtml, '每条都标注来源');
+
+  /* 同义 / 反义 */
+  let wordHtml = '';
+  if(syn.length) wordHtml += `<div style="margin-bottom:5px"><span class="small muted">同义词</span><div>${syn.map(w=>`<span class="pill" style="margin:2px 5px 4px 0;display:inline-block">${esc(w)}</span>`).join('')}</div></div>`;
+  if(ant.length) wordHtml += `<div><span class="small muted">反义词</span><div>${ant.map(w=>`<span class="pill" style="margin:2px 5px 4px 0;display:inline-block">${esc(w)}</span>`).join('')}</div></div>`;
+  if(wordHtml) html += srcBox('同义 / 反义词', wordHtml, 'Datamuse');
+
+  html += `<div class="row mt" style="gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm btn-primary" data-act="dictAdd">加入我的词库</button>
+      <span class="small muted">加入后会按记忆曲线进入复习</span>
+    </div>`;
+  html += `<div class="small muted mt" style="line-height:1.8">来源：本机词库 · Free Dictionary（dictionaryapi.dev）· Wiktionary（维基词典，CC BY-SA）· Tatoeba（例句库，CC BY 2.0 FR）· Datamuse（词频 / 同义）· Google Translate / MyMemory（机器翻译，仅供参考）。
+    牛津 / 剑桥 / 柯林斯为商业版权词典，无免费公开接口，未直接调用。</div>`;
+  if(box) box.innerHTML = html;
+  DICT_BUSY = false;
+}
+
+/* 播放发音 */
+function dictPlayFn(el){
+  try{
+    if(typeof Audio === 'undefined') return;
+    const a = new Audio(el.dataset.u);
+    a.play();
+  }catch(e){}
+}
+
+/* 点击「也可能对应」里的词，重新查 */
+function dictAgainFn(el){
+  const q = $('#dictQuery');
+  if(q){ q.value = el.dataset.w || ''; }
+  dictSearchFn();
+}
+
+/* 把查到的词加入「我的词库」 */
+function dictAddFn(){
+  if(!DICT_RESULT){ alert('请先查一个词'); return; }
+  const r = DICT_RESULT;
+  if(!r.word || !r.mean){ alert('这个词还没有可用释义，无法加入'); return; }
+  const id = 'imp_' + uid();
+  S.vocab.imported.push({id, bank:'mine', word:r.word, ph:r.ph||'', mean:r.mean, ex:r.ex||'', exCn:r.exCn||''});
+  if(!S.vocab.banks.includes('mine')) S.vocab.banks.push('mine');
+  save(); renderVocab(); renderDash();
+  const box = $('#dictResult');
+  if(box) box.insertAdjacentHTML('beforeend', '<div class="small mt" style="color:var(--accent)">已加入「我的词库」，会按记忆曲线进入复习。</div>');
 }
 
 /* ---------- 主题切换 ---------- */
@@ -2160,8 +2824,9 @@ function renderVocab(){
   /* 7 日趋势 */
   $('#vocabTrend').innerHTML = vocabTrend();
 
-  /* 词库开关 + 目标 */
-  $('#vocabBanks').innerHTML = `<div class="grid3">` + Object.keys(VOCAB_BANKS).map(b => {
+  /* 词库开关：只列「我的词库」+ 自建词库 */
+  const showBanks = ['mine'].concat((S.vocab.customBanks||[]).map(b=>b.id));
+  $('#vocabBanks').innerHTML = `<div class="grid3">` + showBanks.map(b => {
     const on = S.vocab.banks.includes(b);
     const v = VOCAB_BANKS[b];
     const cnt = (S.vocab.imported||[]).filter(w=>w.bank===b).length
@@ -2170,16 +2835,10 @@ function renderVocab(){
     return `<div class="bank-card ${on?'on':''}" data-act="toggleBank" data-b="${b}" role="button" tabindex="0">
       <span class="ck ${on?'on':''}"></span>
       <span class="dot" style="background:${v.color}"></span>
-      <span class="grow"><b>${v.name}</b><div class="small muted">${v.desc} · ${cnt} 词</div></span>
+      <span class="grow"><b>${esc(v.name)}</b><div class="small muted">${esc(v.desc)} · ${cnt} 词</div></span>
     </div>`;
-  }).join('') + `</div>
-  <div class="form mt">
-    <span class="small muted">每天推荐新词</span>
-    <input type="number" id="vocabGoal" value="${goal}" min="1" max="200" style="width:88px">
-    <span class="small muted">个</span>
-    <button class="btn btn-sm btn-primary" data-act="setVocabGoal">保存目标</button>
-    <span class="small muted">取消勾选不会删除已学进度；自定义单词始终参与复习。</span>
-  </div>`;
+  }).join('') + `</div>`;
+  const goalInput = $('#vocabGoal'); if(goalInput) goalInput.value = goal;
 
   /* 筛选 + 单词本 */
   const filters = [['all','全部'],['due','待复习'],['learning','学习中'],['mastered','已掌握'],['new','未学'],['custom','自定义']];
@@ -2196,9 +2855,11 @@ function renderVocab(){
     if(cur === 'custom') return w.bank === 'custom';
     return true;
   }).sort((a,b) => vocabProg(a.id).next.localeCompare(vocabProg(b.id).next));
+  const lim = Math.max(50, Number(S.vocab.listLimit) || 200);
+  const shown = rows.slice(0, lim);
   $('#vocabList').innerHTML = rows.length ? `<table>
     <thead><tr><th>单词</th><th>词库</th><th>释义</th><th>阶段</th><th>下次复习</th><th>对/错</th><th></th></tr></thead>
-    <tbody>${rows.map(w => {
+    <tbody>${shown.map(w => {
       const p = vocabProg(w.id);
       const bank = VOCAB_BANKS[w.bank];
       const dueNow = p.box >= 0 && p.next && p.next <= t;
@@ -2211,9 +2872,12 @@ function renderVocab(){
         <td class="small muted">${esc(p.next || '—')}</td>
         <td class="small">${p.ok||0} / ${p.no||0}</td>
         <td><button class="btn btn-sm" data-act="resetVocabWord" data-id="${esc(w.id)}">重置</button>
-          ${w.bank === 'custom' ? `<button class="btn btn-sm btn-danger" data-act="delCustomWord" data-id="${esc(w.id)}">删</button>` : ''}</td>
+          <button class="btn btn-sm btn-danger" data-act="delVocabWord" data-id="${esc(w.id)}">删</button></td>
       </tr>`;
-    }).join('')}</tbody></table>` : emptyBox('usagi','这里还没有单词，去上面添加或勾选词库');
+    }).join('')}</tbody></table>
+    ${rows.length > lim ? `<div class="row mt" style="gap:10px"><button class="btn btn-sm" data-act="moreVocab">再显示 200 个</button>
+      <span class="small muted">已显示 ${shown.length} / ${rows.length} 条，用上面的筛选可以更快定位</span></div>` : ''}`
+    : emptyBox('usagi','这里还没有单词，去上面添加或勾选词库');
 
   /* 自建词库 chips */
   const cbBox = $('#customBanks');
@@ -2247,7 +2911,7 @@ function renderSetting(){
   try{ bytes = new Blob([JSON.stringify(S)]).size; }catch(e){}
   $('#storeInfo').innerHTML = `
     当前浏览器键名：<code>kitty_v1</code> · 已用约 ${(bytes/1024).toFixed(1)} KB（上限一般 5 MB，够写很多年）<br>
-    待办 ${S.todos.length} 条 · 消费 ${S.expenses.length} 笔 · 考试 ${S.exams.length} 场 · 卡片 ${S.cards.length} 张 · 单词已学 ${Object.keys(S.vocab.progress).length} 个`;
+    待办 ${S.todos.length} 条 · 消费 ${S.expenses.length} 笔 · 考试 ${S.exams.length} 场 · 错题 ${(S.mistakes||[]).length} 道 · 卡片 ${S.cards.length} 张 · 单词已学 ${Object.keys(S.vocab.progress).length} 个`;
 
   // 云端同步状态（正在打字时不回填，免得打断输入）
   ensureSyncFields();
@@ -2399,6 +3063,77 @@ const ACT = {
     save(); renderExam(); renderDash();
   },
 
+  /* ---- 错题本 ---- */
+  addMistake(){
+    const q = v('#misQuestion');
+    if(!q){ $('#misQuestion').focus(); alert('先把题干写上'); return; }
+    S.mistakes = S.mistakes || [];
+    S.mistakes.push({
+      id: uid(), subject: v('#misSubject') || '其他',
+      source: v('#misSource'), date: v('#misDate') || todayStr(),
+      question: q, myAns: v('#misMy'), answer: v('#misAnswer'),
+      analysis: v('#misAnalysis'), mastered: false, createdAt: new Date().toISOString()
+    });
+    ['#misQuestion','#misMy','#misAnswer','#misAnalysis','#misSource'].forEach(s=>{ const el = $(s); if(el) el.value=''; });
+    save(); renderMistake();
+  },
+  delMistake(el){
+    const x = (S.mistakes||[]).find(m=>m.id===el.dataset.id); if(!x) return;
+    if(!confirm('删除这道错题？')) return;
+    S.mistakes = S.mistakes.filter(m=>m.id!==el.dataset.id);
+    save(); renderMistake();
+  },
+  toggleMistake(el){
+    const x = (S.mistakes||[]).find(m=>m.id===el.dataset.id); if(!x) return;
+    x.mastered = !x.mastered;
+    save(); renderMistake();
+  },
+  filterMistake(el){
+    S.ui = S.ui || {};
+    S.ui.misFilter = el.dataset.f || 'all';
+    save(); renderMistake();
+  },
+  editMistake(el){
+    const x = (S.mistakes||[]).find(m=>m.id===el.dataset.id); if(!x) return;
+    const card = (typeof el.closest==='function') ? el.closest('.card') : null;
+    if(!card) return;
+    const old = card.querySelector('.mis-edit');
+    if(old){ old.remove(); return; }
+    const form = document.createElement('div');
+    form.className = 'mis-edit mt';
+    form.style.borderTop = '1px dashed var(--line-2)';
+    form.style.paddingTop = '10px';
+    form.innerHTML = `
+      <div class="form" style="flex-wrap:wrap">
+        <input type="text" id="me_subject" list="misSubList" value="${esc(x.subject||'')}" placeholder="科目 / 分类" style="width:150px" maxlength="20">
+        <input type="text" id="me_source" value="${esc(x.source||'')}" placeholder="来源" style="width:220px">
+        <input type="date" id="me_date" value="${esc(x.date||'')}" style="width:150px">
+        <label class="small muted"><input type="checkbox" id="me_mastered" ${x.mastered?'checked':''}> 已掌握</label>
+      </div>
+      <textarea id="me_question" rows="3" class="mt" placeholder="题干">${esc(x.question||'')}</textarea>
+      <div class="grid2 mt">
+        <textarea id="me_my" rows="2" placeholder="我的答案 / 错因">${esc(x.myAns||'')}</textarea>
+        <textarea id="me_answer" rows="2" placeholder="正确答案">${esc(x.answer||'')}</textarea>
+      </div>
+      <textarea id="me_analysis" rows="3" class="mt" placeholder="解析">${esc(x.analysis||'')}</textarea>
+      <div class="row mt"><button class="btn btn-sm btn-primary" data-act="saveMistake" data-id="${esc(x.id)}">保存修改</button>
+        <span class="small muted">保存后自动刷新列表</span></div>`;
+    card.appendChild(form);
+    form.scrollIntoView({block:'nearest'});
+  },
+  saveMistake(el){
+    const x = (S.mistakes||[]).find(m=>m.id===el.dataset.id); if(!x) return;
+    x.subject = v('#me_subject') || '其他';
+    x.source = v('#me_source');
+    x.date = v('#me_date') || x.date;
+    x.question = v('#me_question') || x.question;
+    x.myAns = v('#me_my');
+    x.answer = v('#me_answer');
+    x.analysis = v('#me_analysis');
+    const cb = $('#me_mastered'); if(cb) x.mastered = !!cb.checked;
+    save(); renderMistake();
+  },
+
   /* ---- 闪卡 ---- */
   addCard(){
     const front = v('#cardFront'), back = v('#cardBack');
@@ -2444,6 +3179,8 @@ const ACT = {
   },
   vocabTab(el){ setVocabTab(el.dataset.t); },
   marketImport(el){ marketImportFn(el.dataset.id); },
+  marketRefresh(el){ marketRefreshFn(el.dataset.id); },
+  marketRemove(el){ marketRemoveFn(el.dataset.id); },
   addOnlineSource(){ addOnlineSourceFn(); },
   refreshOnline(el){ loadOnlineSources(el.dataset.id || null); },
   toggleOnline(el){ toggleOnlineFn(el.dataset.id); },
@@ -2531,12 +3268,29 @@ const ACT = {
     S.vocab.goal = n; save(); renderVocab(); renderDash();
   },
   setVocabFilter(el){ S.vocab.filter = el.dataset.f; save(); renderVocab(); },
-  addCustomWord(){
-    const word = v('#vwWord'), mean = v('#vwMean');
-    if(!word || !mean){ alert('单词和释义都要填哦'); return; }
-    S.vocab.custom.push({id:'custom_' + uid(), bank:'custom', word, ph:v('#vwPh'), mean, ex:v('#vwEx'), exCn:''});
-    ['vwWord','vwPh','vwMean','vwEx'].forEach(id => { $('#'+id).value = ''; });
+  dictSearch(){ dictSearchFn(); },
+  dictAdd(){ dictAddFn(); },
+  dictPlay(el){ dictPlayFn(el); },
+  dictAgain(el){ dictAgainFn(el); },
+  delVocabWord(el){
+    const id = el.dataset.id;
+    const w = vocabById(id); if(!w) return;
+    if(!confirm(`从单词本删除「${w.word}」？`)) return;
+    const inOnline = (ONLINE.words || []).some(x => x.id === id);
+    if(inOnline){
+      S.vocab.hidden = S.vocab.hidden || [];
+      if(S.vocab.hidden.indexOf(id) < 0) S.vocab.hidden.push(id);
+    }else{
+      S.vocab.imported = (S.vocab.imported || []).filter(x => x.id !== id);
+      S.vocab.custom = (S.vocab.custom || []).filter(x => x.id !== id);
+      S.vocab.daily = (S.vocab.daily || []).filter(x => x.id !== id);
+    }
+    delete S.vocab.progress[id];
     save(); renderVocab(); renderDash();
+  },
+  moreVocab(){
+    S.vocab.listLimit = (Number(S.vocab.listLimit) || 200) + 200;
+    save(false); renderVocab();
   },
   delCustomWord(el){
     const id = el.dataset.id;
@@ -2907,7 +3661,7 @@ document.addEventListener('change', e => {
 function switchView(name){
   $$('.view').forEach(s=>s.classList.toggle('on', s.id === 'view-'+name));
   $$('.nav-i').forEach(b=>b.classList.toggle('on', b.dataset.v === name));
-  $('#pageTitle').textContent = {dash:'概览', todo:'待办清单', expense:'消费记账', exam:'教师编考试', vocab:'单词 · 闪卡', setting:'备份与设置'}[name] || '';
+  $('#pageTitle').textContent = {dash:'概览', todo:'待办清单', expense:'消费记账', exam:'教师编考试', mistake:'错题本', vocab:'单词 · 闪卡', setting:'备份与设置'}[name] || '';
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -3129,7 +3883,7 @@ function demoData(){
     ['fundamental','/ˌfʌndəˈmentl/','adj. 基本的'],['gradual','/ˈɡrædʒuəl/','adj. 逐渐的'],
     ['hypothesis','/haɪˈpɒθəsɪs/','n. 假设'],['implicit','/ɪmˈplɪsɪt/','adj. 隐含的']
   ];
-  demoBank.forEach((w,i)=> d.vocab.imported.push({id:'imp_demo_'+i, bank:'tem8', word:w[0], ph:w[1], mean:w[2], ex:'', exCn:''}));
+  demoBank.forEach((w,i)=> d.vocab.imported.push({id:'imp_demo_'+i, bank:'mine', word:w[0], ph:w[1], mean:w[2], ex:'', exCn:''}));
   d.vocab.imported.filter(w => w.id.indexOf('imp_demo_') === 0).forEach((w, i) => {
     const box = i % 7;
     const back = Math.floor(Math.random()*8);
@@ -3172,7 +3926,7 @@ function demoData(){
    ============================================================ */
 function renderAll(){
   renderTop();
-  renderDash(); renderTodo(); renderExpense(); renderExam(); renderCard(); renderVocab(); renderSetting();
+  renderDash(); renderTodo(); renderExpense(); renderExam(); renderMistake(); renderCard(); renderVocab(); renderSetting();
 }
 
 /* 把 <span data-mascot="hachi" data-size="22"></span> 换成真正的 SVG */
@@ -3187,6 +3941,7 @@ function init(){
   paintMascots();
   $('#expDate').value = todayStr();
   if(!$('#todoDue').value) $('#todoDue').value = todayStr();
+  if($('#misDate') && !$('#misDate').value) $('#misDate').value = todayStr();
   ensureVocabFields();
   renderAll();
   renderMarket();
@@ -3197,7 +3952,7 @@ function init(){
   // 回车快速提交：在哪个输入框按回车，就等于点了对应的按钮
   const ENTER = {'todoTitle':'addTodo', 'expAmount':'addExp', 'expNote':'addExp',
                  'examName':'addExam', 'cardFront':'addCard', 'cardBack':'addCard',
-                 'vwWord':'addCustomWord', 'vwMean':'addCustomWord', 'newBankName':'addCustomBank', 'dailyWord':'addDailyWord', 'catNew':'addCat'};
+                 'dictQuery':'dictSearch', 'newBankName':'addCustomBank', 'dailyWord':'addDailyWord', 'catNew':'addCat'};
   document.addEventListener('keydown', e => {
     if(e.key !== 'Enter') return;
     const a = ENTER[e.target.id];
